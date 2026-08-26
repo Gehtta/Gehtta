@@ -134,12 +134,23 @@
     animation: slide-in-left 0.25s ease-out;
   }
 
-  /* Filter bottom sheet on the Circle feed */
   @keyframes slide-up {
     0% { transform: translateY(100%); }
     100% { transform: translateY(0); }
   }
   .animate-slide-up {
     animation: slide-up 0.25s ease-out;
+  }
+
+  /* Confetti piece falling — duration/delay/position set per-piece
+     inline by ConfettiOverlay */
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0.7; }
+  }
+  .animate-confetti-fall {
+    animation-name: confetti-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
   }
 }

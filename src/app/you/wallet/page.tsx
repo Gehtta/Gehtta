@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Wallet as WalletIcon,
   ArrowDownCircle,
@@ -12,8 +12,10 @@ type Transaction = {
   id: string
   label: string
   date: string
-  amount: number // positive = credit, negative = debit
+  amount: number
 }
+
+const DEFAULT_BALANCE = 9950
 
 const initialTransactions: Transaction[] = [
   { id: 't1', label: 'Top-up', date: 'Feb 3, 2026', amount: 5000 },
@@ -25,14 +27,23 @@ const initialTransactions: Transaction[] = [
 const TOP_UP_PRESETS = [1000, 2000, 5000, 10000]
 
 export default function WalletPage() {
-  const [balance, setBalance] = useState(9950)
+  // Balance now lives in localStorage so the reservation flow's debits
+  // actually show up here instead of resetting on every page load
+  const [balance, setBalance] = useState(DEFAULT_BALANCE)
   const [transactions, setTransactions] = useState(initialTransactions)
   const [showTopUp, setShowTopUp] = useState(false)
   const [customAmount, setCustomAmount] = useState('')
 
+  useEffect(() => {
+    const stored = localStorage.getItem('wallet-balance')
+    if (stored) setBalance(Number(stored))
+  }, [])
+
   const handleTopUp = (amount: number) => {
     if (!amount || amount <= 0) return
-    setBalance((b) => b + amount)
+    const next = balance + amount
+    setBalance(next)
+    localStorage.setItem('wallet-balance', String(next))
     setTransactions((prev) => [
       { id: Date.now().toString(), label: 'Top-up', date: 'Just now', amount },
       ...prev,
@@ -110,9 +121,6 @@ export default function WalletPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-lg font-bold text-ink">Top up wallet</h2>
-            {/* No real payment gateway (Paystack/Flutterwave per the PRD)
-                wired up yet — this adds to your balance locally so the
-                flow can be seen end to end */}
             <p className="mt-1 text-sm text-ink-muted">
               No real payment gateway yet — this adds to your balance
               locally for now.

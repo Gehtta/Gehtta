@@ -6,7 +6,6 @@ import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import EventPublishedModal from '@/components/events/EventPublishedModal'
 
-// Same options as the profile setup page — reused for consistency
 const incomeOptions = [
   { label: 'Below ₦100,000', value: 'below-100k' },
   { label: '₦100,000 - ₦500,000', value: '100k-500k' },
@@ -21,6 +20,7 @@ export default function CreateEventForm() {
   const [minAge, setMinAge] = useState('')
   const [maxAge, setMaxAge] = useState('')
   const [income, setIncome] = useState('')
+  const [strictInnerCircle, setStrictInnerCircle] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
 
   const seatsNumber = Number(seats)
@@ -149,6 +149,24 @@ export default function CreateEventForm() {
               One woman and one man who meet your requirements can send a
               request for these places.
             </p>
+
+            <label className="mt-4 flex items-start gap-3 border-t border-accent-mid/40 pt-4">
+              <input
+                type="checkbox"
+                checked={strictInnerCircle}
+                onChange={(e) => setStrictInnerCircle(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-ink">
+                  Strict inner circle
+                </span>
+                <span className="mt-0.5 block text-xs text-ink-muted">
+                  Paid upgrade — removes the 2 seats reserved for other
+                  Gehtta members.
+                </span>
+              </span>
+            </label>
           </div>
 
           {/* No backend to actually publish to yet — just shows the

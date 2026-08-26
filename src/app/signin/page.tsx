@@ -3,8 +3,6 @@ import { Mail } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
-import Button from '@/components/ui/Button'
-import Logo from '@/components/ui/Logo'
 
 export default function SignInPage() {
   return (
@@ -12,9 +10,9 @@ export default function SignInPage() {
       <AuthHeader title="Welcome back" />
 
       <main className="mx-auto max-w-md px-6 py-8">
-        {/* The icon logo already has its own circular badge baked in, so
-            no extra background wrapper is needed here */}
-        <Logo variant="icon" height={56} />
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent-primary">
+          g
+        </span>
 
         <h2 className="mt-6 text-2xl font-bold text-ink">
           Good to see you again.
@@ -39,15 +37,18 @@ export default function SignInPage() {
           </div>
 
           <p className="text-center text-sm text-ink-muted">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/signup" className="font-semibold text-ink">
               Sign up instead
             </Link>
           </p>
 
-          <Button variant="primary" className="w-full">
+          {/* Was previously a dead button — now actually goes to Home.
+              Still no real backend auth check, so this doesn't verify
+              the entered credentials against anything yet. */}
+          <Link href="/home" className="btn-primary w-full">
             Sign in
-          </Button>
+          </Link>
 
           <Link
             href="/signin/reset-password"

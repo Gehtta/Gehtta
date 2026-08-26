@@ -13,15 +13,19 @@ type PreviewMode = 'active' | 'new-with-events' | 'new-no-events'
 const actionItems = [
   {
     icon: Clock,
-    text: 'Your match wants to reveal — respond soon.',
-    badge: '6h left',
+    text: 'Two people want to reveal — choose who to move forward with.',
+    badge: '18h left',
+    href: '/matches',
   },
   {
     icon: CreditCard,
     text: 'Complete your payment to lock your reservation.',
     badge: 'Pending',
+    href: '/matches',
   },
 ]
+
+const nearbyEvents = eventListings
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -32,11 +36,6 @@ function getGreeting() {
 
 export default function HomeContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-
-  // TEMPORARY — lets you preview how the page looks for different users
-  // before real auth/backend data exists. Delete this whole toggle (and
-  // the branching it drives below) once the home page reads from real
-  // user/event/match data instead.
   const [previewMode, setPreviewMode] = useState<PreviewMode>('active')
 
   const secretName = 'Lila'
@@ -57,8 +56,8 @@ export default function HomeContent() {
 
         <Logo variant="full" height={26} />
 
-        <button
-          type="button"
+        <Link
+          href="/notifications"
           aria-label="Notifications"
           className="relative flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft"
         >
@@ -66,11 +65,10 @@ export default function HomeContent() {
           {isActive && (
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-400" />
           )}
-        </button>
+        </Link>
       </div>
 
       <main className="mx-auto max-w-md px-6 pb-12">
-        {/* TEMPORARY preview toggle — delete with previewMode above */}
         <div className="mb-4 flex gap-2 overflow-x-auto rounded-md bg-accent-soft/40 p-2 text-xs">
           <button
             type="button"
@@ -134,9 +132,9 @@ export default function HomeContent() {
             </h3>
             <div className="flex flex-col gap-3">
               {actionItems.map((action) => (
-                <button
+                <Link
                   key={action.text}
-                  type="button"
+                  href={action.href}
                   className="flex items-center gap-3 rounded-lg border border-accent-mid/50 bg-white p-4 text-left"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
@@ -148,7 +146,7 @@ export default function HomeContent() {
                   <span className="shrink-0 rounded-pill bg-accent-soft px-2 py-1 text-xs font-medium text-ink">
                     {action.badge}
                   </span>
-                </button>
+                </Link>
               ))}
             </div>
           </section>
@@ -165,17 +163,15 @@ export default function HomeContent() {
               <p className="mt-1 text-sm text-ink-muted">
                 Fri 8:00 PM · 6 guests
               </p>
-              <button type="button" className="btn-primary mt-4">
+              <Link href="/events" className="btn-primary mt-4">
                 View roster
-              </button>
+              </Link>
             </div>
           )}
 
           {previewMode === 'new-with-events' && (
             <div className="flex flex-col gap-3">
-              {/* Same real event data and card used on the full Events
-                  page — just the first two tiers, as a preview */}
-              {eventListings.slice(0, 2).map((event) => (
+              {nearbyEvents.slice(0, 2).map((event) => (
                 <EventCard key={event.id} {...event} />
               ))}
             </div>
@@ -204,18 +200,18 @@ export default function HomeContent() {
           </h3>
 
           {isActive ? (
-            <button
-              type="button"
+            <Link
+              href="/matches"
               className="flex w-full items-center gap-3 rounded-lg border border-accent-mid bg-white p-4 text-left"
             >
               <Logo variant="icon" height={40} />
               <div>
                 <p className="font-semibold text-ink">
-                  &ldquo;Kwame&rdquo; wants to talk
+                  Kwame wants to talk
                 </p>
                 <p className="text-sm text-ink-muted">You chose him too</p>
               </div>
-            </button>
+            </Link>
           ) : (
             <div className="rounded-lg border border-accent-mid bg-white p-5 text-center">
               <p className="text-sm text-ink-muted">
