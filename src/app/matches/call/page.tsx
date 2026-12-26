@@ -10,6 +10,7 @@ import {
   EyeOff,
 } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
+import DemoTools from '@/components/dev/DemoTools'
 
 type Phase = 'calling' | 'reveal-decision' | 'revealed' | 'match-decision'
 
@@ -96,7 +97,7 @@ export default function CallPage() {
     setMenuOpen(false)
     if (
       confirm(
-        'Ask to reveal early? (Simulated as instant agreement — a real version needs the other person to actually accept this over the live call.)'
+        'Ask to reveal early? It only happens if they agree too.'
       )
     ) {
       setPhase('reveal-decision')
@@ -133,22 +134,24 @@ export default function CallPage() {
         </p>
 
         {/* TEMPORARY preview toggle */}
-        <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setOtherRevealChoice('reveal')}
-            className={`rounded-pill px-3 py-1 ${otherRevealChoice === 'reveal' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Simulate: they reveal
-          </button>
-          <button
-            type="button"
-            onClick={() => setOtherRevealChoice('hidden')}
-            className={`rounded-pill px-3 py-1 ${otherRevealChoice === 'hidden' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Simulate: they stay hidden
-          </button>
-        </div>
+        <DemoTools>
+          <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setOtherRevealChoice('reveal')}
+              className={`rounded-pill px-3 py-1 ${otherRevealChoice === 'reveal' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Simulate: they reveal
+            </button>
+            <button
+              type="button"
+              onClick={() => setOtherRevealChoice('hidden')}
+              className={`rounded-pill px-3 py-1 ${otherRevealChoice === 'hidden' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Simulate: they stay hidden
+            </button>
+          </div>
+        </DemoTools>
 
         <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
           <button
@@ -180,26 +183,28 @@ export default function CallPage() {
           How was it? Match or Pop?
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
-          Match to keep this going. Pop to gently let it go — no penalty
-          either way.
+          Match to keep this going. Pop to gently let it go. There is no
+          penalty either way.
         </p>
 
-        <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setOtherMatchChoice('match')}
-            className={`rounded-pill px-3 py-1 ${otherMatchChoice === 'match' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Simulate: they Match
-          </button>
-          <button
-            type="button"
-            onClick={() => setOtherMatchChoice('pop')}
-            className={`rounded-pill px-3 py-1 ${otherMatchChoice === 'pop' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Simulate: they Pop
-          </button>
-        </div>
+        <DemoTools>
+          <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setOtherMatchChoice('match')}
+              className={`rounded-pill px-3 py-1 ${otherMatchChoice === 'match' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Simulate: they Match
+            </button>
+            <button
+              type="button"
+              onClick={() => setOtherMatchChoice('pop')}
+              className={`rounded-pill px-3 py-1 ${otherMatchChoice === 'pop' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Simulate: they Pop
+            </button>
+          </div>
+        </DemoTools>
 
         <div className="mt-8 flex w-full max-w-xs gap-3">
           <button
@@ -274,8 +279,8 @@ export default function CallPage() {
         }`}
       >
         {revealed ? (
-          <span className="text-xs font-medium text-white/90">
-            [Photo revealed]
+          <span className="px-3 text-sm font-semibold text-ink">
+            Photo shows here
           </span>
         ) : (
           <Logo variant="icon" height={56} bare />
@@ -310,7 +315,7 @@ export default function CallPage() {
 
       {!revealed && isQuiet && (
         <p className="mt-3 text-xs text-white/50 animate-text-fade-in">
-          It&apos;s quiet — here&apos;s something to ask
+          It&apos;s quiet. Here&apos;s something to ask
         </p>
       )}
 

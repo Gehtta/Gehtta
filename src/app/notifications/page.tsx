@@ -8,7 +8,7 @@ const notifications = [
   {
     id: '1',
     icon: Heart,
-    title: 'Your match wants to reveal — respond within 24h',
+    title: 'Your match wants to reveal. Respond within 24h',
     time: '2h ago',
     href: '/matches',
   },
@@ -56,7 +56,7 @@ export default function NotificationsPage() {
               className="flex items-center gap-3 rounded-lg border border-accent-mid bg-white p-4"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                <n.icon size={18} className="text-accent-primary" />
+                <n.icon size={18} className="text-accent-strong" />
               </span>
               <div className="flex-1">
                 <p className="text-sm text-ink">{n.title}</p>

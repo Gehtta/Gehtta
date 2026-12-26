@@ -19,7 +19,7 @@ export default function ResetPasswordPage() {
         </Link>
 
         <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft">
-          <KeyRound size={22} className="text-accent-primary" />
+          <KeyRound size={22} className="text-accent-strong" />
         </span>
 
         <h2 className="mt-6 text-2xl font-bold text-ink">
@@ -31,10 +31,10 @@ export default function ResetPasswordPage() {
         </p>
 
         <div className="mt-8">
-          <label className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="email-or-phone" className="mb-2 block text-sm font-medium text-ink">
             Email or phone
           </label>
-          <Input icon={Mail} type="text" placeholder="amara@example.com" />
+          <Input id="email-or-phone" icon={Mail} type="text" placeholder="amara@example.com" />
         </div>
 
         <div className="mt-4 flex items-start gap-3 rounded-md border border-accent-mid/50 p-4">

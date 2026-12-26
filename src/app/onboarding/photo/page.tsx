@@ -4,7 +4,7 @@ import PhotoUpload from '@/components/onboarding/PhotoUpload'
 export default function PhotoUploadPage() {
   return (
     <>
-      <AuthHeader title="Add your photo" />
+      <AuthHeader title="Add your photo" step={5} />
 
       <main className="mx-auto max-w-md px-6 py-12">
         <PhotoUpload />

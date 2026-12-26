@@ -31,7 +31,7 @@ export default function ReviewSchedulePage() {
         </p>
 
         <div className="mt-6 rounded-lg border border-accent-mid bg-white p-6">
-          <CalendarClock size={28} className="mx-auto text-accent-primary" />
+          <CalendarClock size={28} className="mx-auto text-accent-strong" />
           <p className="mt-3 text-lg font-bold text-ink">{PROPOSED_SLOT}</p>
         </div>
 

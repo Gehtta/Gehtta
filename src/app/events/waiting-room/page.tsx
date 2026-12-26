@@ -26,11 +26,12 @@ export default function WaitingRoomPage() {
     <>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex items-center gap-4 px-6 py-4">
+      <div className="app-header flex items-center gap-4 px-6 py-4">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
           aria-label="Open menu"
+          className="-m-3 p-3"
         >
           <Menu size={22} className="text-ink" />
         </button>
@@ -39,7 +40,7 @@ export default function WaitingRoomPage() {
 
       <main className="mx-auto max-w-md px-6 py-8 text-center">
         <span className="mx-auto inline-flex items-center gap-2 rounded-pill bg-accent-soft px-4 py-2 text-sm font-semibold text-ink">
-          <Clock size={16} className="text-accent-primary" />
+          <Clock size={16} className="text-accent-strong" />
           {canStart ? (
             'Starting now'
           ) : (

@@ -10,7 +10,7 @@ export default function SignInPage() {
       <AuthHeader title="Welcome back" />
 
       <main className="mx-auto max-w-md px-6 py-8">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent-primary">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent-strong">
           g
         </span>
 
@@ -23,17 +23,17 @@ export default function SignInPage() {
 
         <div className="mt-8 flex flex-col gap-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="email-or-phone" className="mb-2 block text-sm font-medium text-ink">
               Email or phone
             </label>
-            <Input icon={Mail} type="text" placeholder="amara@example.com" />
+            <Input id="email-or-phone" icon={Mail} type="text" placeholder="amara@example.com" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="password" className="mb-2 block text-sm font-medium text-ink">
               Password
             </label>
-            <PasswordInput />
+            <PasswordInput id="password" />
           </div>
 
           <p className="text-center text-sm text-ink-muted">
@@ -52,7 +52,7 @@ export default function SignInPage() {
 
           <Link
             href="/signin/reset-password"
-            className="text-center text-sm font-semibold text-accent-primary"
+            className="text-center text-sm font-semibold text-accent-strong"
           >
             Forgot password?
           </Link>

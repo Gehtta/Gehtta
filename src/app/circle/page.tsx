@@ -39,7 +39,7 @@ export default function CirclePage() {
 
   const handleReport = () => {
     alert(
-      "Thanks — we'll take a look. (No backend yet to actually route real reports to a moderation queue.)"
+      "Thanks. We'll take a look."
     )
   }
 
@@ -53,12 +53,13 @@ export default function CirclePage() {
         onSelect={setCategory}
       />
 
-      <div className="flex items-center gap-3 px-6 py-4">
+      <div className="app-header flex items-center gap-3 px-6 py-4">
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
+            className="-m-3 p-3"
           >
             <Menu size={22} className="text-ink" />
           </button>
@@ -72,19 +73,19 @@ export default function CirclePage() {
           </button>
         </div>
 
-        <p className="flex-1 truncate text-center text-xs text-ink-muted">
-          A safe space to share, freely
-        </p>
+        <h1 className="flex-1 truncate text-lg font-bold text-ink">
+          The Circle
+        </h1>
 
         <Link
           href="/circle/create"
-          className="flex shrink-0 items-center gap-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-white shadow-glow"
+          className="flex shrink-0 items-center gap-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-ink shadow-glow"
         >
           <Plus size={16} /> Post
         </Link>
       </div>
 
-      <main className="mx-auto max-w-md px-6 pb-12">
+      <main className="mx-auto max-w-md px-6 pb-12 lg:max-w-2xl">
         <div className="flex flex-col gap-3">
           {!category && pinnedPost && <WeeklyPromptCard post={pinnedPost} />}
 

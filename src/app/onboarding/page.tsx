@@ -16,16 +16,16 @@ export default function OnboardingWelcomePage() {
 
         <div className="mt-8 flex flex-col gap-4">
           <Link href="/onboarding/quiz/1" className="btn-primary w-full">
-            I&apos;m a Woman — Join Free
+            I&apos;m a woman
           </Link>
           <Link href="/onboarding/quiz/1" className="btn-secondary w-full">
-            I&apos;m a Man — Join Free
+            I&apos;m a man
           </Link>
         </div>
       </div>
 
       <p className="mt-6 text-sm text-ink/70">
-        Free forever · No swiping · Verified members
+        No swiping. Everyone is ID checked.
       </p>
     </main>
   )

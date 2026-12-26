@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
+import BirthDateField from '@/components/onboarding/BirthDateField'
 import TraitPicker from '@/components/onboarding/TraitPicker'
 
 const incomeOptions = [
@@ -15,13 +16,13 @@ const incomeOptions = [
 export default function ProfileSetupPage() {
   return (
     <>
-      <AuthHeader title="Your profile" />
+      <AuthHeader title="Your profile" step={2} />
 
       <main className="mx-auto max-w-md px-6 py-8">
         <div className="flex flex-col gap-6">
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="text-sm font-medium text-ink">
+              <label htmlFor="real-name" className="text-sm font-medium text-ink">
                 Real name
               </label>
               <span className="inline-flex items-center gap-1 rounded-pill bg-accent-soft px-3 py-1 text-xs font-medium text-ink">
@@ -29,38 +30,35 @@ export default function ProfileSetupPage() {
                 Never shown
               </span>
             </div>
-            <Input type="text" placeholder="Amara Okonkwo" />
+            <Input id="real-name" type="text" placeholder="Amara Okonkwo" />
             <p className="mt-2 text-xs text-ink-muted">
               Your full name, spelled as it is on your NIN.
             </p>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="secret-name" className="mb-2 block text-sm font-medium text-ink">
               Secret name
             </label>
-            <Input type="text" placeholder="Lila" />
+            <Input id="secret-name" type="text" placeholder="Lila" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
-              Age
-            </label>
-            <Input type="text" inputMode="numeric" placeholder="29" />
+            <BirthDateField />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="profession" className="mb-2 block text-sm font-medium text-ink">
               Profession
             </label>
-            <Input type="text" placeholder="Architect" />
+            <Input id="profession" type="text" placeholder="Architect" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="monthly-income" className="mb-2 block text-sm font-medium text-ink">
               Monthly Income
             </label>
-            <Select
+            <Select id="monthly-income"
               options={incomeOptions}
               placeholder="Select income range"
               defaultValue=""
@@ -68,10 +66,10 @@ export default function ProfileSetupPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="city" className="mb-2 block text-sm font-medium text-ink">
               City
             </label>
-            <Input type="text" placeholder="Lagos" />
+            <Input id="city" type="text" placeholder="Lagos" />
           </div>
 
           <div className="rounded-lg border border-accent-mid bg-white p-5">

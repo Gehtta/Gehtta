@@ -9,7 +9,7 @@ export default function ReRecordVoicePage() {
 
       <main className="mx-auto max-w-md px-6 py-8 text-center">
         <p className="text-sm text-ink-muted">
-          Same 60-second format as before — talk about what makes you,
+          Same 60-second format as before. Talk about what makes you,
           you.
         </p>
 

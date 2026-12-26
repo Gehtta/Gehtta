@@ -9,7 +9,7 @@ export default function DateMatchedPage() {
       <ConfettiOverlay />
 
       <span className="flex h-20 w-20 items-center justify-center rounded-full bg-accent-primary animate-icon-pop">
-        <Heart size={30} className="text-white" fill="currentColor" />
+        <Heart size={30} className="text-ink" fill="currentColor" />
       </span>
 
       <h1 className="mt-6 text-2xl font-bold text-ink">It&apos;s a Match!</h1>

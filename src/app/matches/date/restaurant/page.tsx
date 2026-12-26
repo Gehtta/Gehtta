@@ -20,7 +20,7 @@ export default function PickRestaurantPage() {
 
       <main className="mx-auto max-w-md px-6 py-8">
         <div className="flex items-center gap-2 rounded-lg bg-accent-soft p-4 text-sm text-ink">
-          <MapPin size={18} className="shrink-0 text-accent-primary" />
+          <MapPin size={18} className="shrink-0 text-accent-strong" />
           Map · midpoint between you both
         </div>
 
@@ -46,7 +46,7 @@ export default function PickRestaurantPage() {
                   onClick={() => setChosen(r.id)}
                   className={
                     isChosen
-                      ? 'rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-white shadow-glow'
+                      ? 'rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-ink shadow-glow'
                       : 'rounded-pill border border-accent-mid px-5 py-2 text-sm font-semibold text-ink'
                   }
                 >

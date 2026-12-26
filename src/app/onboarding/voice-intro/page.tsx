@@ -5,12 +5,12 @@ import VoiceRecorder from '@/components/onboarding/VoiceRecorder'
 export default function VoiceIntroPage() {
   return (
     <>
-      <AuthHeader title="Record your intro" />
+      <AuthHeader title="Record your intro" step={4} />
 
       <main className="mx-auto flex max-w-md flex-col px-6 py-8">
         <div className="text-center">
           <h2 className="text-xl font-bold leading-snug text-ink">
-            You have 60 seconds to introduce yourself — no need to
+            You have 60 seconds to introduce yourself. No need to
             overthink it.
           </h2>
           <p className="mt-3 text-ink-muted">
@@ -19,7 +19,7 @@ export default function VoiceIntroPage() {
             first thing your matches will hear, so let your personality
             lead.
           </p>
-          <p className="mt-3 text-sm font-medium text-accent-primary">
+          <p className="mt-3 text-sm font-medium text-accent-strong">
             One rule: don&apos;t say your name.
           </p>
         </div>

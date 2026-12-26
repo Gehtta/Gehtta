@@ -59,7 +59,7 @@ export default function WalletPage() {
       <main className="mx-auto max-w-md px-6 py-8">
         <div className="card-glass text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-primary">
-            <WalletIcon size={20} className="text-white" />
+            <WalletIcon size={20} className="text-ink" />
           </span>
           <p className="mt-3 text-sm text-ink-muted">Balance</p>
           <p className="mt-1 text-3xl font-bold text-ink">
@@ -92,7 +92,7 @@ export default function WalletPage() {
                 {t.amount > 0 ? (
                   <ArrowDownCircle size={18} className="text-green-600" />
                 ) : (
-                  <ArrowUpCircle size={18} className="text-accent-primary" />
+                  <ArrowUpCircle size={18} className="text-accent-strong" />
                 )}
               </span>
               <div className="flex-1">
@@ -152,7 +152,7 @@ export default function WalletPage() {
                 type="button"
                 disabled={!customAmount}
                 onClick={() => handleTopUp(Number(customAmount))}
-                className="rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-white shadow-glow disabled:opacity-40"
+                className="rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-ink shadow-glow disabled:opacity-40"
               >
                 Add
               </button>

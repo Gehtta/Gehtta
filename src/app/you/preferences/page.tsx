@@ -58,7 +58,7 @@ export default function PreferencesPage() {
           />
           <PreferenceRow
             label="Age range"
-            value={`${minAge} – ${maxAge}`}
+            value={`${minAge} to ${maxAge}`}
             onClick={() => setOpenModal('age')}
           />
           <PreferenceRow
@@ -99,7 +99,7 @@ export default function PreferencesPage() {
               }}
               className={`rounded-lg border px-4 py-3 text-left text-sm ${
                 lookingFor === opt
-                  ? 'border-accent-primary bg-accent-soft font-semibold text-ink'
+                  ? 'border-accent-strong bg-accent-soft font-semibold text-ink'
                   : 'border-accent-mid text-ink-muted'
               }`}
             >
@@ -160,7 +160,7 @@ export default function PreferencesPage() {
               }}
               className={`rounded-lg border px-4 py-3 text-left text-sm ${
                 distance === opt
-                  ? 'border-accent-primary bg-accent-soft font-semibold text-ink'
+                  ? 'border-accent-strong bg-accent-soft font-semibold text-ink'
                   : 'border-accent-mid text-ink-muted'
               }`}
             >

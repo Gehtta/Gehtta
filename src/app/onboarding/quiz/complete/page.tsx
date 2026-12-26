@@ -28,7 +28,7 @@ export default function CompatibilityOverviewPage() {
         <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white/80 shadow-soft">
           <Sparkle
             size={28}
-            className="text-accent-primary"
+            className="text-accent-strong"
             fill="currentColor"
           />
         </span>
@@ -51,7 +51,7 @@ export default function CompatibilityOverviewPage() {
           href="/onboarding/profile"
           className="btn-primary mt-16 w-full"
         >
-          Continue to verification
+          Continue to your profile
         </Link>
       </div>
     </main>

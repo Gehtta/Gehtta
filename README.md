@@ -1,71 +1,39 @@
-# Gettat Frontend — Next.js + Tailwind
+# Gehtta (web app)
 
-## Setup
+Blind speed dating for African women. Next.js 16, React 19, Tailwind 4.
 
-```bash
-npx create-next-app@latest gettat-frontend --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
-cd gettat-frontend
-```
-
-Then copy the files from this folder in on top (same relative paths):
-- `tailwind.config.ts` → overwrite
-- `.env.example` → add
-- `src/app/globals.css` → overwrite
-- `src/app/layout.tsx` → overwrite
-- `src/app/style-guide/page.tsx` → add
-- `src/components/**` → add
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
-Visit `/style-guide` to see the design system rendered.
 
-## Git
+Open http://localhost:3000. `/style-guide` shows the colours, type and buttons.
 
-`create-next-app` already runs `git init` + an initial commit. From here:
+To see the switches used while building ("Viewing as woman", "Simulate they
+reveal"), copy `.env.example` to `.env.local` and set
+`NEXT_PUBLIC_SHOW_DEMO_TOOLS=true`. Keep it off on the live site.
 
-```bash
-git add .
-git commit -m "chore: apply Gettat design tokens and base components"
+## Where things are
 
-# then, after creating an empty repo on GitHub:
-git remote add origin https://github.com/<you>/gettat.git
-git branch -M main
-git push -u origin main
-```
+| Folder | What it holds |
+| --- | --- |
+| `src/app` | One folder per screen |
+| `src/components/landing` | The landing page, one file per section |
+| `src/components/layout` | Landing menu, and the fixed menu on wide screens |
+| `src/components/ui` | Inputs, code boxes, logo |
+| `src/app/globals.css` | Colours, fonts, buttons |
 
-Suggested habit for the screen-conversion phase: **one commit per screen** (or
-per small group of related screens), not one giant commit at the end — makes
-it much easier to review or revert a single screen later.
+## Colours
 
-## Structure
+| Name | Use |
+| --- | --- |
+| `bg` `accent-soft` `accent-mid` `accent-primary` | Backgrounds and buttons. Always dark (`ink`) text on top. |
+| `accent-strong` | Icons, links and selected states on light backgrounds |
+| `ink` `ink-muted` | Text |
 
-```
-src/
-├── app/
-│   ├── layout.tsx        # fonts + global wrapper
-│   ├── globals.css       # Tailwind layers + .btn/.card-glass/.input-field
-│   └── style-guide/      # reference page — check every screen against this
-├── components/
-│   ├── ui/                # Button, Card, Input — generic, reused everywhere
-│   └── layout/             # Nav — page chrome
-tailwind.config.ts          # Gettat palette, radius, shadow, font tokens
-```
+## Not connected yet
 
-## Screen naming convention
-
-As you convert designs, map each new route to the PRD's Screen Inventory
-(§10), e.g. `app/(auth)/signup/page.tsx`, `app/onboarding/values-quiz/page.tsx`,
-`app/events/[id]/page.tsx`. Group related screens into route folders (auth,
-onboarding, events, dates, admin) rather than one flat list — Next.js routing
-makes this natural, unlike the flat-file vanilla approach.
-
-## Rules of thumb
-
-1. **Never hardcode a hex color** — use the Tailwind tokens (`bg-accent-primary`,
-   `text-ink`, etc.) so a palette change only touches `tailwind.config.ts`.
-2. **New repeated UI element → a component in `components/ui`**, not inline
-   JSX copied across pages.
-3. **Check both the mobile and desktop breakpoints** on every screen — this
-   is a responsive web app per the PRD, not mobile-only.
+The screens use example data. Sign up, profile, NIN check, events, matches and
+payments still need connecting to the backend (Gehtta-Backend).

@@ -56,7 +56,7 @@ export default function YouPage() {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <AuthHeader title="My profile" onMenuClick={() => setSidebarOpen(true)} />
 
-      <main className="mx-auto max-w-md px-6 py-8">
+      <main className="mx-auto max-w-md px-6 py-8 lg:max-w-4xl">
         <div className="card-glass">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -69,7 +69,7 @@ export default function YouPage() {
               </div>
             </div>
             <span className="flex shrink-0 items-center gap-1 rounded-pill bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">
-              <BadgeCheck size={14} className="text-accent-primary" />
+              <BadgeCheck size={14} className="text-accent-strong" />
               Verified
             </span>
           </div>
@@ -91,7 +91,7 @@ export default function YouPage() {
         <h2 className="mb-3 mt-6 text-sm font-semibold text-ink-muted">
           Manage
         </h2>
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 lg:grid-cols-2">
           {manageItems.map((item) => (
             <Link
               key={item.href}
@@ -99,7 +99,7 @@ export default function YouPage() {
               className="flex items-center gap-3 rounded-lg border border-accent-mid bg-white p-4"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                <item.icon size={18} className="text-accent-primary" />
+                <item.icon size={18} className="text-accent-strong" />
               </span>
               <div className="flex-1">
                 <p className="font-semibold text-ink">{item.title}</p>

@@ -34,7 +34,7 @@ export default async function QuizStepPage({
 
   return (
     <>
-      <AuthHeader title="Values & compatibility" />
+      <AuthHeader title="Values & compatibility" step={1} />
 
       <main className="mx-auto max-w-md px-6 py-8">
         <div className="flex items-center justify-between text-sm text-ink-muted">

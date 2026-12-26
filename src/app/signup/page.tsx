@@ -24,23 +24,23 @@ export default function SignUpPage() {
             unexpected page reload if someone hits Enter. */}
         <div className="mt-8 flex flex-col gap-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="email-or-phone" className="mb-2 block text-sm font-medium text-ink">
               Email or phone
             </label>
-            <Input icon={Mail} type="text" placeholder="amara@example.com" />
+            <Input id="email-or-phone" icon={Mail} type="text" placeholder="amara@example.com" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="create-a-password" className="mb-2 block text-sm font-medium text-ink">
               Create a password
             </label>
-            <PasswordInput placeholder="At least 8 characters" />
+            <PasswordInput id="create-a-password" placeholder="At least 8 characters" />
           </div>
 
           <div className="flex items-start gap-3 rounded-md bg-accent-soft p-4">
             <ShieldCheck
               size={18}
-              className="mt-0.5 shrink-0 text-accent-primary"
+              className="mt-0.5 shrink-0 text-accent-strong"
             />
             <p className="text-sm text-ink">
               We use your account information to keep Circles safe. We

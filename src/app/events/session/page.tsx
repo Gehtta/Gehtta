@@ -7,6 +7,7 @@ import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import CyclingCaption from '@/components/events/CyclingCaption'
 import TraitPicker from '@/components/onboarding/TraitPicker'
+import DemoTools from '@/components/dev/DemoTools'
 
 const RATING_TRAITS = ['Warm', 'Funny', 'Thoughtful', 'Confident']
 
@@ -101,16 +102,17 @@ export default function MeetingSessionPage() {
     <>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex items-center gap-4 px-6 py-4">
+      <div className="app-header flex items-center gap-4 px-6 py-4">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
           aria-label="Open menu"
+          className="-m-3 p-3"
         >
           <Menu size={22} className="text-ink" />
         </button>
         <h1 className="text-lg font-bold text-ink">
-          {complete ? 'Session complete' : `Now listening · ${currentGuest.name}`}
+          {complete ? 'Session complete' : `Listening to ${currentGuest.name} (${guestIndex + 1} of ${guests.length})`}
         </h1>
       </div>
 
@@ -121,7 +123,7 @@ export default function MeetingSessionPage() {
               Check your Matches section.
             </p>
             <p className="mt-2 text-sm text-ink-muted">
-              Others are still rating — results will be out in less than 1
+              Others are still rating. Results will be out in less than an
               hour.
             </p>
             <Link href="/matches" className="btn-primary mt-6 inline-flex">
@@ -130,30 +132,32 @@ export default function MeetingSessionPage() {
           </div>
         ) : (
           <>
-            <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setViewingAs('female')}
-                className={`flex-1 rounded-pill px-3 py-1 ${
-                  viewingAs === 'female'
-                    ? 'bg-accent-primary text-white'
-                    : 'text-ink-muted'
-                }`}
-              >
-                Viewing as woman (rating men)
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewingAs('male')}
-                className={`flex-1 rounded-pill px-3 py-1 ${
-                  viewingAs === 'male'
-                    ? 'bg-accent-primary text-white'
-                    : 'text-ink-muted'
-                }`}
-              >
-                Viewing as man (rating women)
-              </button>
-            </div>
+            <DemoTools>
+              <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewingAs('female')}
+                  className={`flex-1 rounded-pill px-3 py-1 ${
+                    viewingAs === 'female'
+                      ? 'bg-accent-primary text-ink'
+                      : 'text-ink-muted'
+                  }`}
+                >
+                  Viewing as woman (rating men)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewingAs('male')}
+                  className={`flex-1 rounded-pill px-3 py-1 ${
+                    viewingAs === 'male'
+                      ? 'bg-accent-primary text-ink'
+                      : 'text-ink-muted'
+                  }`}
+                >
+                  Viewing as man (rating women)
+                </button>
+              </div>
+            </DemoTools>
 
             <div className="flex flex-col items-center">
               <span
@@ -194,27 +198,35 @@ export default function MeetingSessionPage() {
             </div>
 
             <div className="mt-8">
-              <h3 className="mb-3 text-sm font-semibold text-ink">
-                Rate on personality
+              <h3 className="mb-3 font-semibold text-ink">
+                How much did you like {currentGuest.name}&apos;s personality?
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-5 gap-2.5">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((num) => (
                   <button
                     key={num}
                     type="button"
                     onClick={() => setRating(num)}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
+                    aria-pressed={rating === num}
+                    className={`flex h-12 items-center justify-center rounded-md text-lg font-bold transition-colors ${
                       rating === num
-                        ? 'bg-accent-primary text-white'
-                        : 'bg-accent-soft text-ink-muted'
+                        ? 'bg-accent-strong text-white'
+                        : 'bg-accent-soft text-ink hover:bg-accent-mid'
                     }`}
                   >
                     {num}
                   </button>
                 ))}
               </div>
+              <div className="mt-2 flex justify-between text-sm text-ink-muted">
+                <span>Not for me</span>
+                <span>{guestGender === 'male' ? 'I want to talk to him' : 'I want to talk to her'}</span>
+              </div>
 
-              <div className="mt-4">
+              <h3 className="mb-3 mt-6 font-semibold text-ink">
+                What came across?
+              </h3>
+              <div>
                 <TraitPicker
                   options={RATING_TRAITS}
                   selected={selectedTraits}
@@ -227,9 +239,13 @@ export default function MeetingSessionPage() {
               type="button"
               disabled={rating === null}
               onClick={handleSaveAndNext}
-              className="btn-primary mt-10 w-full disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-primary mt-10 w-full disabled:cursor-not-allowed disabled:bg-accent-soft disabled:shadow-none"
             >
-              Save rating &amp; next
+              {rating === null
+                ? 'Pick a score to continue'
+                : guestIndex + 1 === guests.length
+                  ? 'Save and finish'
+                  : 'Save and hear the next person'}
             </button>
           </>
         )}

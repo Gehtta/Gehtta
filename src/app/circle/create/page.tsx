@@ -39,7 +39,7 @@ export default function CreatePostPage() {
       URL.revokeObjectURL(video.src)
       if (video.duration > 60) {
         setMediaError(
-          `That video is ${Math.ceil(video.duration)}s — videos must be 1 minute or shorter.`
+          `That video is ${Math.ceil(video.duration)}s. Videos must be 1 minute or shorter.`
         )
         setMediaType('none')
         setMediaFileName(null)
@@ -64,10 +64,10 @@ export default function CreatePostPage() {
 
       <main className="mx-auto max-w-md px-6 py-8">
         <div>
-          <label className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="category" className="mb-2 block text-sm font-medium text-ink">
             Category
           </label>
-          <Select
+          <Select id="category"
             options={CATEGORIES.map((c) => ({ label: c, value: c }))}
             placeholder="Pick a category"
             value={category}
@@ -76,10 +76,10 @@ export default function CreatePostPage() {
         </div>
 
         <div className="mt-6">
-          <label className="mb-2 block text-sm font-medium text-ink">
+          <label htmlFor="what-apos-s-on-your-mind" className="mb-2 block text-sm font-medium text-ink">
             What&apos;s on your mind?
           </label>
-          <textarea
+          <textarea id="what-apos-s-on-your-mind"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}

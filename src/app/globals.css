@@ -7,9 +7,12 @@
   --color-accent-soft: #E8F9FF;
   --color-accent-mid: #C4D9FF;
   --color-accent-primary: #C5BAFF;
+  /* For icons, links and selected states on light backgrounds. The pastels
+     above are too pale to read as text. */
+  --color-accent-strong: #5B4BC4;
 
-  --font-display: 'Quicksand', sans-serif;
-  --font-body: 'Nunito', sans-serif;
+  --font-display: var(--font-gabarito), 'Trebuchet MS', sans-serif;
+  --font-body: var(--font-nunito), 'Trebuchet MS', sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 18px;
@@ -26,12 +29,30 @@
   }
   h1, h2, h3, h4 {
     @apply font-display font-semibold;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent-strong);
+    outline-offset: 2px;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill px-8 py-3 font-display font-semibold transition-all duration-200 bg-accent-primary text-white shadow-glow hover:shadow-[0_0_32px_rgba(197,186,255,0.75)] hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 rounded-pill px-8 py-3 font-display font-semibold transition-all duration-200 bg-accent-primary text-ink shadow-glow hover:shadow-[0_0_32px_rgba(197,186,255,0.75)] hover:-translate-y-0.5;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-pill px-8 py-3 font-display font-semibold transition-all duration-200 bg-transparent border border-accent-mid text-ink hover:bg-accent-soft;
@@ -40,7 +61,23 @@
     @apply bg-white/55 border border-white/60 rounded-lg backdrop-blur-md shadow-soft p-6;
   }
   .input-field {
-    @apply w-full rounded-md border border-accent-mid bg-white px-4 py-3 text-ink focus:border-accent-primary focus:outline-none;
+    @apply w-full rounded-md border border-accent-mid bg-white px-4 py-3 text-ink focus:border-accent-strong focus:outline-none;
+  }
+}
+
+/* On wide screens the menu is always open on the left (see AppRail), so the
+   page moves over, lines up with it, and the menu button isn't needed. */
+@media (min-width: 1024px) {
+  body:has([data-app-rail]) {
+    padding-left: 17rem;
+  }
+  body:has([data-app-rail]) [aria-label='Open menu'] {
+    display: none;
+  }
+  body:has([data-app-rail]) .app-header,
+  body:has([data-app-rail]) main {
+    margin-inline: 0;
+    padding-inline: 2.5rem;
   }
 }
 

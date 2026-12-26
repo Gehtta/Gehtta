@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { CalendarCheck, Clock } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
+import DemoTools, { showDemoTools } from '@/components/dev/DemoTools'
 
 const RESTAURANT_COST = 18000
 const MALE_SHARE = 0.7
@@ -40,28 +41,37 @@ export default function ReserveDatePage() {
 
   const bothReserved = reserved && otherReserved
 
+  // Until there's a real second person, the other share is paid a moment later
+  useEffect(() => {
+    if (showDemoTools || !reserved || otherReserved) return
+    const timer = setTimeout(() => setOtherReserved(true), 2500)
+    return () => clearTimeout(timer)
+  }, [reserved, otherReserved])
+
   return (
     <>
       <AuthHeader title="Reserve your table" backHref="/matches/date/restaurant" />
 
       <main className="mx-auto max-w-md px-6 py-8">
         {/* TEMPORARY preview toggles */}
-        <div className="mb-4 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setViewingAs('female')}
-            className={`flex-1 rounded-pill px-3 py-1 ${viewingAs === 'female' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Viewing as woman (30%)
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewingAs('male')}
-            className={`flex-1 rounded-pill px-3 py-1 ${viewingAs === 'male' ? 'bg-accent-primary text-white' : 'text-ink-muted'}`}
-          >
-            Viewing as man (70%)
-          </button>
-        </div>
+        <DemoTools>
+          <div className="mb-4 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewingAs('female')}
+              className={`flex-1 rounded-pill px-3 py-1 ${viewingAs === 'female' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Viewing as woman (30%)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewingAs('male')}
+              className={`flex-1 rounded-pill px-3 py-1 ${viewingAs === 'male' ? 'bg-accent-primary text-ink' : 'text-ink-muted'}`}
+            >
+              Viewing as man (70%)
+            </button>
+          </div>
+        </DemoTools>
 
         <div className="rounded-lg border border-accent-mid bg-white p-5">
           <p className="font-bold text-ink">Ilé Garden</p>
@@ -82,14 +92,14 @@ export default function ReserveDatePage() {
 
         {bothReserved ? (
           <div className="mt-6 flex items-center gap-3 rounded-lg bg-white p-4 shadow-soft">
-            <CalendarCheck size={20} className="shrink-0 text-accent-primary" />
+            <CalendarCheck size={20} className="shrink-0 text-accent-strong" />
             <p className="text-sm text-ink">
               Table reserved for {RESERVED_DATE}. See you both there.
             </p>
           </div>
         ) : reserved ? (
           <div className="mt-6 flex items-center gap-3 rounded-lg bg-white p-4 shadow-soft">
-            <Clock size={20} className="shrink-0 text-accent-primary" />
+            <Clock size={20} className="shrink-0 text-accent-strong" />
             <p className="text-sm text-ink">
               Payment successful. Waiting on Kwame to reserve his share.
             </p>
@@ -97,15 +107,15 @@ export default function ReserveDatePage() {
         ) : null}
 
         {!reserved && (
-          <div className="mt-6 flex gap-3">
+          <div className="mt-6 flex flex-col gap-3">
             <button
               type="button"
               onClick={handleReserve}
-              className="btn-primary flex-1"
+              className="btn-primary w-full"
             >
-              Reserve
+              Pay ₦{myShare.toLocaleString()} and reserve
             </button>
-            <Link href="/matches" className="btn-secondary flex-1">
+            <Link href="/matches" className="btn-secondary w-full">
               Cancel
             </Link>
           </div>
@@ -113,7 +123,7 @@ export default function ReserveDatePage() {
 
         {/* TEMPORARY — simulates the other party also reserving, since
             there's no real second user to test this with yet */}
-        {reserved && !bothReserved && (
+        {showDemoTools && reserved && !bothReserved && (
           <button
             type="button"
             onClick={() => setOtherReserved(true)}
@@ -128,7 +138,7 @@ export default function ReserveDatePage() {
             href="/matches/date/safety"
             className="btn-primary mt-6 w-full"
           >
-            Preview date-day safety screen
+            See your plan for the day
           </Link>
         )}
       </main>

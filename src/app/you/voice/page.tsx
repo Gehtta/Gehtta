@@ -19,14 +19,14 @@ export default function VoiceManagePage() {
 
       <main className="mx-auto max-w-md px-6 py-8 text-center">
         <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-primary">
-          <Mic size={28} className="text-white" />
+          <Mic size={28} className="text-ink" />
         </span>
 
         <h2 className="mt-5 text-xl font-bold text-ink">
           Your intro is ready.
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
-          This is what people hear during anonymous events — before they
+          This is what people hear during anonymous events, before they
           know your face.
         </p>
 
@@ -40,7 +40,7 @@ export default function VoiceManagePage() {
               aria-label={playing ? 'Pause preview' : 'Play preview'}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft"
             >
-              <Volume2 size={16} className="text-accent-primary" />
+              <Volume2 size={16} className="text-accent-strong" />
             </button>
             <div className="flex h-8 flex-1 items-center gap-0.5">
               {wavebarHeights.map((h, i) => (

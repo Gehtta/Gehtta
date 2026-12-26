@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Menu, Heart } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
+import DemoTools, { showDemoTools } from '@/components/dev/DemoTools'
 
 type Match = {
   name: string
@@ -81,103 +82,110 @@ export default function MatchesPage() {
   // Default is 'new-user' — a brand new user who hasn't attended an
   // event or matched with anyone yet sees this same no-mutual layout,
   // per your note. The toggle lets you preview all 3 real scenarios.
-  const [viewState, setViewState] = useState<ViewState>('new-user')
+  const [viewState, setViewState] = useState<ViewState>(
+    showDemoTools ? 'new-user' : 'has-matches'
+  )
   const ratedCount = viewState === 'no-mutual' ? 3 : 0
 
   return (
     <>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex items-center gap-4 px-6 py-4">
+      <div className="app-header flex items-center gap-4 px-6 py-4">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
           aria-label="Open menu"
+          className="-m-3 p-3"
         >
           <Menu size={22} className="text-ink" />
         </button>
         <h1 className="text-lg font-bold text-ink">Matches</h1>
       </div>
 
-      <main className="mx-auto max-w-md px-6 pb-12">
-        <div className="mb-3 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setViewingAs('female')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              viewingAs === 'female'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Viewing as woman
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewingAs('male')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              viewingAs === 'male'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Viewing as man
-          </button>
-        </div>
+      <main className="mx-auto max-w-md px-6 pb-12 lg:max-w-6xl">
+        <DemoTools>
+          <div className="mb-3 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewingAs('female')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                viewingAs === 'female'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Viewing as woman
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewingAs('male')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                viewingAs === 'male'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Viewing as man
+            </button>
+          </div>
+        </DemoTools>
 
-        <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setViewState('new-user')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              viewState === 'new-user'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            New user (default)
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewState('no-mutual')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              viewState === 'no-mutual'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Attended, no mutual
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewState('has-matches')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              viewState === 'has-matches'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Has matches
-          </button>
-        </div>
+        <DemoTools>
+          <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewState('new-user')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                viewState === 'new-user'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              New user (default)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewState('no-mutual')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                viewState === 'no-mutual'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Attended, no mutual
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewState('has-matches')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                viewState === 'has-matches'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Has matches
+            </button>
+          </div>
+        </DemoTools>
 
         {viewState !== 'has-matches' ? (
           <div className="mt-16 text-center">
             <Heart size={40} className="mx-auto text-accent-mid" />
             <h2 className="mt-6 text-xl font-bold text-ink">
-              No mutual choice this time.
+              {ratedCount > 0 ? 'No mutual choice this time.' : 'Your matches will show up here.'}
             </h2>
             <p className="mt-3 text-ink-muted">
               {ratedCount > 0
-                ? `That's completely okay — the right Circle is worth waiting for. You rated ${ratedCount} people tonight.`
-                : "That's completely okay — the right Circle is worth waiting for. Join your first event to get started."}
+                ? `You rated ${ratedCount} people tonight. The right one is worth another evening.`
+                : "Go to your first event, listen, and rate. If someone chooses you back, you'll find them here."}
             </p>
             <Link href="/events" className="btn-primary mt-8 inline-flex">
               Find my next event
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="grid gap-4 lg:grid-cols-3">
             {matches.map((match) => (
               <div
                 key={match.name}
@@ -218,7 +226,7 @@ export default function MatchesPage() {
                     href="/matches/schedule/review"
                     className="btn-primary mt-4 w-full"
                   >
-                    Review & respond
+                    See the suggested time
                   </Link>
                 )}
                 {match.callStatus === 'not-scheduled' && (

@@ -2,88 +2,102 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Utensils, Home as HomeIcon, ShieldAlert } from 'lucide-react'
+import { MapPin, PhoneCall } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
 import FeedbackModal from '@/components/matches/FeedbackModal'
 
+// Example plan until real reservations are connected
+const PLAN = { person: 'Kwame', place: 'Ilé Garden', when: 'Wednesday, 7:30 PM' }
+
 export default function DateSafetyPage() {
   const router = useRouter()
-  const [sharing, setSharing] = useState(false)
+  const [shared, setShared] = useState(false)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [showFeedback, setShowFeedback] = useState(false)
 
-  // Real browser permission request — genuinely asks for location access.
-  // Continuous background tracking while the phone is locked isn't
-  // realistic in a pure web app though; that needs a native app
-  // capability, this only gets a one-time location read.
+  // Reads the location once, then opens the phone's own share sheet (or
+  // WhatsApp) with a map link, so it goes to someone she picks herself.
+  // Updating it live all evening needs the backend, and isn't built yet.
   const handleShareLocation = () => {
     if (!navigator.geolocation) {
-      setLocationError('Location sharing is not supported in this browser.')
+      setLocationError('This browser can\'t read your location.')
       return
     }
     navigator.geolocation.getCurrentPosition(
-      () => {
-        setSharing(true)
+      async ({ coords }) => {
         setLocationError(null)
+        const url = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`
+        const text = `I'm on a date at ${PLAN.place}, ${PLAN.when}. This is where I am right now:`
+        if (navigator.share) {
+          try {
+            await navigator.share({ text, url })
+            setShared(true)
+          } catch {
+            // She closed the share sheet without sending, so nothing was shared
+          }
+          return
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener')
+        setShared(true)
       },
-      () => setLocationError('Location permission was denied.')
-    )
-  }
-
-  const handleEmergency = () => {
-    alert(
-      'This would alert your trusted contact and Gehtta safety team in a real implementation — no backend wired up for that yet.'
+      () =>
+        setLocationError(
+          'We couldn\'t read your location. Allow location for this site in your browser, then try again.'
+        )
     )
   }
 
   return (
     <>
-      <AuthHeader title="You're on your way" backHref="/matches" />
-
-      {/* Placeholder for a real map (Google Maps API per the PRD) */}
-      <div className="relative h-[45vh] w-full bg-gradient-to-b from-accent-soft to-accent-mid">
-        <Utensils size={22} className="absolute right-8 top-8 text-accent-primary" />
-        <HomeIcon size={22} className="absolute bottom-16 left-10 text-accent-primary" />
-        <span className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-primary shadow-glow" />
-      </div>
+      <AuthHeader title="Date day" backHref="/matches" />
 
       <main className="mx-auto max-w-md px-6 py-6">
-        {sharing ? (
-          <div className="rounded-lg bg-white p-4 text-center text-sm text-ink shadow-soft">
-            Sharing your live location with a trusted contact
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={handleShareLocation}
-              className="btn-secondary w-full"
-            >
-              Share my live location
-            </button>
-            {locationError && (
-              <p className="mt-2 text-sm text-red-500">{locationError}</p>
-            )}
-          </>
-        )}
+        <div className="rounded-lg bg-accent-mid p-6">
+          <p className="text-ink-muted">Dinner with {PLAN.person}</p>
+          <h2 className="mt-1 text-3xl font-bold text-ink">{PLAN.place}</h2>
+          <p className="mt-2 text-lg text-ink">{PLAN.when}</p>
+        </div>
 
+        <h3 className="mt-8 text-lg font-bold text-ink">
+          Tell someone where you are
+        </h3>
+        <p className="mt-1 text-ink-muted">
+          Sends a map link of where you are now to a friend you choose.
+        </p>
         <button
           type="button"
-          onClick={handleEmergency}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-pill bg-red-100 px-6 py-3 text-sm font-semibold text-red-600"
+          onClick={handleShareLocation}
+          className="btn-primary mt-4 w-full"
         >
-          <ShieldAlert size={18} />
-          Emergency — tap for help
+          <MapPin size={18} />
+          {shared ? 'Send it again' : 'Send my location to a friend'}
         </button>
+        {locationError && (
+          <p role="alert" className="mt-3 text-red-700">
+            {locationError}
+          </p>
+        )}
 
-        {/* Demo-only trigger — a real version would show this
-            automatically once the date's scheduled time has passed */}
+        <div className="mt-8 rounded-lg bg-red-50 p-5">
+          <h3 className="text-lg font-bold text-ink">In danger right now?</h3>
+          <p className="mt-1 text-ink">
+            This calls Nigeria&apos;s emergency line from your phone.
+          </p>
+          <a
+            href="tel:112"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-pill bg-red-700 px-6 py-4 text-lg font-bold text-white"
+          >
+            <PhoneCall size={20} />
+            Call 112
+          </a>
+        </div>
+
         <button
           type="button"
           onClick={() => setShowFeedback(true)}
-          className="mt-8 w-full text-center text-sm text-ink-muted underline"
+          className="btn-secondary mt-8 w-full"
         >
-          Preview: date has ended, give feedback
+          Our date is over
         </button>
       </main>
 

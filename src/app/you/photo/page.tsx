@@ -25,7 +25,7 @@ export default function PhotoManagePage() {
         </span>
 
         <span className="mx-auto mt-6 inline-flex items-center gap-2 rounded-pill bg-accent-soft px-4 py-2 text-sm font-semibold text-ink">
-          <EyeOff size={16} className="text-accent-primary" />
+          <EyeOff size={16} className="text-accent-strong" />
           Hidden until you both choose reveal
         </span>
 

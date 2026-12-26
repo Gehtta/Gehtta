@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import { Quicksand, Nunito } from 'next/font/google'
+import { Gabarito, Nunito } from 'next/font/google'
+import AppRail from '@/components/layout/AppRail'
 import './globals.css'
 
-const quicksand = Quicksand({
+const gabarito = Gabarito({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
-  variable: '--font-quicksand',
+  variable: '--font-gabarito',
 })
 
 const nunito = Nunito({
@@ -14,9 +15,13 @@ const nunito = Nunito({
   variable: '--font-nunito',
 })
 
+const description =
+  'Blind speed dating for African women who want to get out, meet good men and end up somewhere real. Hear him before you see him.'
+
 export const metadata: Metadata = {
-  title: 'Gehtta',
-  description: 'Heard first. Seen later.',
+  title: { default: 'Gehtta', template: '%s | Gehtta' },
+  description,
+  openGraph: { title: 'Gehtta. Hear him before you see him.', description, type: 'website' },
 }
 
 export default function RootLayout({
@@ -25,8 +30,11 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${quicksand.variable} ${nunito.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${gabarito.variable} ${nunito.variable}`}>
+      <body>
+        <AppRail />
+        {children}
+      </body>
     </html>
   )
 }

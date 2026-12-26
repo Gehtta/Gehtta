@@ -62,7 +62,7 @@ export default function ScheduleCallPage() {
                 onClick={() => setSelectedDay(day.id)}
                 className={`rounded-lg border-2 bg-white px-2 py-3 text-center transition-colors ${
                   isSelected
-                    ? 'border-accent-primary bg-accent-soft'
+                    ? 'border-accent-strong bg-accent-soft'
                     : 'border-accent-mid'
                 }`}
               >
@@ -84,7 +84,7 @@ export default function ScheduleCallPage() {
                 onClick={() => setSelectedTime(time)}
                 className={`rounded-lg border-2 bg-white px-4 py-4 text-sm font-medium transition-colors ${
                   isSelected
-                    ? 'border-accent-primary bg-accent-soft text-ink'
+                    ? 'border-accent-strong bg-accent-soft text-ink'
                     : 'border-accent-mid text-ink-muted'
                 }`}
               >
@@ -97,9 +97,9 @@ export default function ScheduleCallPage() {
         {/* Suggestive hint, not a claim of mutual agreement — nothing is
             actually confirmed until the other person accepts */}
         <div className="mt-4 flex items-start gap-3 rounded-lg bg-white p-4 shadow-soft">
-          <Lightbulb size={20} className="mt-0.5 shrink-0 text-accent-primary" />
+          <Lightbulb size={20} className="mt-0.5 shrink-0 text-accent-strong" />
           <p className="text-sm text-ink-muted">
-            People are mostly available around 8 PM on Fridays — a good
+            People are mostly available around 8 PM on Fridays, a good
             bet if you&apos;re not sure.
           </p>
         </div>
