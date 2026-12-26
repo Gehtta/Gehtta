@@ -17,9 +17,9 @@ export default function CongratsModal({ tierName, price }: Props) {
       <div className="card-glass w-full max-w-sm text-center animate-modal-pop-in">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-primary animate-icon-pop">
           {paid ? (
-            <CheckCircle2 size={28} className="text-white" />
+            <CheckCircle2 size={28} className="text-ink" />
           ) : (
-            <PartyPopper size={28} className="text-white" />
+            <PartyPopper size={28} className="text-ink" />
           )}
         </span>
         <h2 className="mt-5 text-xl font-bold text-ink">

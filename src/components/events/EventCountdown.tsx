@@ -18,7 +18,7 @@ export default function EventCountdown({ targetTime }: { targetTime: number }) {
   const minutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60))
 
   return (
-    <span>
+    <span suppressHydrationWarning>
       Starts in {hours}h {minutes}m
     </span>
   )

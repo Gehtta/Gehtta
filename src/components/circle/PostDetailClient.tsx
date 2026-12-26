@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { MoreHorizontal, PlayCircle } from 'lucide-react'
+import { MoreHorizontal } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import { type CirclePost, REACTION_EMOJIS } from '@/data/circle-posts'
 
@@ -40,16 +40,6 @@ export default function PostDetailClient({ post }: { post: CirclePost }) {
 
   return (
     <main className="mx-auto max-w-md px-6 py-6">
-      {post.type !== 'text' && (
-        <div className="flex h-56 items-center justify-center rounded-lg bg-accent-soft">
-          {post.type === 'video' && (
-            <PlayCircle size={32} className="text-accent-primary" />
-          )}
-          <span className="ml-2 text-sm text-ink-muted">
-            [{post.type} placeholder]
-          </span>
-        </div>
-      )}
 
       <span className="mt-4 inline-block rounded-pill bg-accent-soft px-3 py-1 text-xs font-medium text-ink">
         {post.category}
@@ -93,7 +83,7 @@ export default function PostDetailClient({ post }: { post: CirclePost }) {
             onClick={() => handleReact(emoji)}
             className={`flex items-center gap-1 rounded-pill border px-3 py-1.5 text-sm ${
               myReaction === emoji
-                ? 'border-accent-primary bg-accent-soft font-semibold'
+                ? 'border-accent-strong bg-accent-soft font-semibold'
                 : 'border-accent-mid text-ink'
             }`}
           >
@@ -121,13 +111,14 @@ export default function PostDetailClient({ post }: { post: CirclePost }) {
         ))}
         {comments.length === 0 && (
           <p className="text-sm text-ink-muted">
-            No comments yet — be the first to reply.
+            No comments yet. Be the first to reply.
           </p>
         )}
       </div>
 
       <div className="mt-6 flex gap-2">
         <input
+          aria-label="Your comment"
           value={commentText}
           onChange={(e) => setCommentText(e.target.value)}
           placeholder={`Comment as ${CURRENT_USER_SECRET_NAME}...`}
@@ -136,7 +127,7 @@ export default function PostDetailClient({ post }: { post: CirclePost }) {
         <button
           type="button"
           onClick={handleAddComment}
-          className="rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-white shadow-glow"
+          className="rounded-pill bg-accent-primary px-5 py-2 text-sm font-semibold text-ink shadow-glow"
         >
           Send
         </button>

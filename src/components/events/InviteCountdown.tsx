@@ -18,8 +18,8 @@ export default function InviteCountdown({ deadline }: { deadline: number }) {
   const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60))
 
   return (
-    <span>
-      Expires in {hours}h {minutes}m — respond soon.
+    <span suppressHydrationWarning>
+      Expires in {hours}h {minutes}m. Respond soon.
     </span>
   )
 }

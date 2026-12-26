@@ -67,12 +67,12 @@ export default function VerificationForm() {
           {slip ? (
             <CheckCircle2 size={28} className="text-green-600" />
           ) : (
-            <Camera size={28} className="text-accent-primary" />
+            <Camera size={28} className="text-accent-strong" />
           )}
           <span className="mt-3 font-semibold text-ink">
             {slip ? 'Slip added. Tap to change it' : 'Take or choose a photo'}
           </span>
-          <span className="mt-1 max-w-full truncate text-sm text-ink-muted">
+          <span className="mt-1 max-w-full text-sm text-ink-muted break-words">
             {slip ? slip.name : 'Lay it flat, in good light, with all the text showing'}
           </span>
         </button>

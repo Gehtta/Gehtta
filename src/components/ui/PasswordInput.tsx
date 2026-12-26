@@ -13,7 +13,7 @@ export default function PasswordInput({
     <div className="relative">
       <Lock
         size={18}
-        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-accent-primary"
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-accent-strong"
       />
       <input
         type={visible ? 'text' : 'password'}

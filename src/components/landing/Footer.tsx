@@ -1,28 +1,30 @@
+import Link from 'next/link'
 import Logo from '@/components/ui/Logo'
 
-const links = ['How it works', 'Events', 'Safety', 'Privacy']
+const links = [
+  { label: 'How it works', href: '#how' },
+  { label: 'Why Gehtta', href: '#why' },
+  { label: 'Host an event', href: '#host' },
+  { label: 'Safety', href: '#safety' },
+]
 
 export default function Footer() {
   return (
-    <footer className="border-t border-accent-mid/30 px-6 py-12">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Logo variant="full" height={24} />
-          <p className="mt-3 text-sm text-ink-muted">
-            Personality-first dating, hosted with care.
-          </p>
-        </div>
-        <nav className="flex flex-wrap gap-6 text-sm text-ink-muted">
-          {links.map((link) => (
-            <a key={link} href="#" className="hover:text-ink">
-              {link}
-            </a>
-          ))}
-        </nav>
+    <footer className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
+      <div>
+        <Logo variant="full" height={28} />
+        <p className="mt-2 text-sm text-ink-muted">© 2026 Gehtta</p>
       </div>
-      <p className="mx-auto mt-10 max-w-6xl text-xs text-ink-muted">
-        © 2026 Gehtta. All rights reserved.
-      </p>
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
+        {links.map((link) => (
+          <a key={link.href} href={link.href} className="py-2 hover:text-accent-strong">
+            {link.label}
+          </a>
+        ))}
+        <Link href="/signin" className="py-2 hover:text-accent-strong">
+          Sign in
+        </Link>
+      </nav>
     </footer>
   )
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, KeyboardEvent } from 'react'
+import { useRef, useState, ClipboardEvent, KeyboardEvent } from 'react'
 
 const LENGTH = 6
 
@@ -24,8 +24,17 @@ export default function OtpInput() {
     }
   }
 
+  // Pasting the whole code from an email or SMS fills every box
+  const handlePaste = (e: ClipboardEvent) => {
+    const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, LENGTH)
+    if (!digits) return
+    e.preventDefault()
+    setValues(Array.from({ length: LENGTH }, (_, i) => digits[i] ?? ''))
+    inputsRef.current[Math.min(digits.length, LENGTH - 1)]?.focus()
+  }
+
   return (
-    <div className="flex justify-between gap-2">
+    <div role="group" aria-label="6-digit code" onPaste={handlePaste} className="flex justify-between gap-2">
       {values.map((digit, index) => (
         <input
           key={index}
@@ -34,11 +43,13 @@ export default function OtpInput() {
           }}
           type="text"
           inputMode="numeric"
+          autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          aria-label={`Digit ${index + 1} of ${LENGTH}`}
           maxLength={1}
           value={digit}
           onChange={(e) => handleChange(index, e.target.value)}
           onKeyDown={(e) => handleKeyDown(index, e)}
-          className="h-14 w-12 rounded-md border border-accent-mid bg-white text-center text-lg font-semibold text-ink focus:border-accent-primary focus:outline-none"
+          className="h-14 w-12 rounded-md border border-accent-mid bg-white text-center text-lg font-semibold text-ink focus:border-accent-strong focus:outline-none"
         />
       ))}
     </div>

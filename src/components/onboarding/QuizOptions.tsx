@@ -23,9 +23,10 @@ export default function QuizOptions({ options, nextHref, buttonLabel }: Props) {
               key={option}
               type="button"
               onClick={() => setSelected(index)}
+              aria-pressed={isSelected}
               className={`flex items-center justify-between rounded-lg border px-5 py-4 text-left transition-colors ${
                 isSelected
-                  ? 'border-accent-primary bg-accent-soft'
+                  ? 'border-accent-strong bg-accent-soft'
                   : 'border-accent-mid bg-white'
               }`}
             >
@@ -33,7 +34,7 @@ export default function QuizOptions({ options, nextHref, buttonLabel }: Props) {
               <span
                 className={`h-5 w-5 shrink-0 rounded-full border-2 ${
                   isSelected
-                    ? 'border-accent-primary bg-accent-primary'
+                    ? 'border-accent-strong bg-accent-strong'
                     : 'border-accent-mid bg-white'
                 }`}
               />

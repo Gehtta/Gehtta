@@ -2,7 +2,7 @@
 
 import { useState, MouseEvent, KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { MessageCircle, PlayCircle, ThumbsDown } from 'lucide-react'
+import { MessageCircle, ThumbsDown } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import PostOptionsMenu from '@/components/circle/PostOptionsMenu'
 import { type CirclePost, getLikes, getDislikes } from '@/data/circle-posts'
@@ -49,29 +49,13 @@ export default function PostCard({ post, onHide, onReport, onBlock }: Props) {
       tabIndex={0}
       className="cursor-pointer overflow-hidden rounded-lg border border-accent-mid bg-white"
     >
-      {post.type !== 'text' && (
-        <div className="relative flex h-32 items-center justify-center bg-accent-soft">
-          {post.type === 'video' && (
-            <PlayCircle size={28} className="text-accent-primary" />
-          )}
-          <span className="ml-2 text-xs text-ink-muted">
-            [{post.type} placeholder]
-          </span>
-          {isTrending && (
-            <span className="absolute left-2 top-2 rounded-pill bg-white/90 px-2 py-1 text-xs font-medium text-ink shadow-sm">
-              🔥 Trending
-            </span>
-          )}
-        </div>
-      )}
-
       <div className="p-3">
         <div className="flex items-center justify-between">
           <span className="inline-block rounded-pill bg-accent-soft px-2 py-0.5 text-xs font-medium text-ink">
             {post.category}
           </span>
-          {isTrending && post.type === 'text' && (
-            <span className="text-xs">🔥 Trending</span>
+          {isTrending && (
+            <span className="text-sm font-medium text-ink">Trending</span>
           )}
         </div>
 
@@ -100,7 +84,7 @@ export default function PostCard({ post, onHide, onReport, onBlock }: Props) {
           <button
             type="button"
             onClick={handleLike}
-            className={`flex items-center gap-1 ${liked ? 'font-semibold text-accent-primary' : ''}`}
+            className={`flex items-center gap-1 ${liked ? 'font-semibold text-accent-strong' : ''}`}
           >
             ❤️ {likeCount}
           </button>

@@ -41,16 +41,16 @@ export default function CreateEventForm() {
       <main className="mx-auto max-w-md px-6 py-8">
         <p className="text-sm text-ink-muted">
           Host a night for your circle. You can create one event a
-          month — you can still view and edit this one anytime before it
+          month. You can still view and edit this one anytime before it
           starts.
         </p>
 
         <div className="mt-6 flex flex-col gap-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="event-name" className="mb-2 block text-sm font-medium text-ink">
               Event name
             </label>
-            <Input
+            <Input id="event-name"
               type="text"
               placeholder="Hunt-Game show"
               value={eventName}
@@ -59,10 +59,10 @@ export default function CreateEventForm() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="total-seats" className="mb-2 block text-sm font-medium text-ink">
               Total seats
             </label>
-            <Input
+            <Input id="total-seats"
               type="text"
               inputMode="numeric"
               placeholder="12"
@@ -84,10 +84,10 @@ export default function CreateEventForm() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="start-time" className="mb-2 block text-sm font-medium text-ink">
               Start time
             </label>
-            <input
+            <input id="start-time"
               type="datetime-local"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
@@ -96,12 +96,12 @@ export default function CreateEventForm() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="age-requirement" className="mb-2 block text-sm font-medium text-ink">
               Age requirement
             </label>
             <div className="flex items-center gap-3">
               <div className="flex-1">
-                <Input
+                <Input id="age-requirement"
                   type="text"
                   inputMode="numeric"
                   placeholder="Min (e.g. 18)"
@@ -114,6 +114,7 @@ export default function CreateEventForm() {
               <span className="text-ink-muted">to</span>
               <div className="flex-1">
                 <Input
+                  aria-label="Oldest age allowed"
                   type="text"
                   inputMode="numeric"
                   placeholder="Max (optional)"
@@ -125,15 +126,15 @@ export default function CreateEventForm() {
               </div>
             </div>
             <p className="mt-2 text-sm text-ink-muted">
-              Leave the max blank for no upper limit — e.g. 18 and above.
+              Leave the max blank for no upper limit, for example 18 and above.
             </p>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">
+            <label htmlFor="employment-salary-status" className="mb-2 block text-sm font-medium text-ink">
               Employment / salary status
             </label>
-            <Select
+            <Select id="employment-salary-status"
               options={incomeOptions}
               placeholder="Select an income range"
               value={income}
@@ -162,7 +163,7 @@ export default function CreateEventForm() {
                   Strict inner circle
                 </span>
                 <span className="mt-0.5 block text-xs text-ink-muted">
-                  Paid upgrade — removes the 2 seats reserved for other
+                  Paid upgrade. Removes the 2 seats reserved for other
                   Gehtta members.
                 </span>
               </span>

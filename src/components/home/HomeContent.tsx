@@ -2,25 +2,26 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Menu, Bell, Clock, CreditCard, CalendarPlus } from 'lucide-react'
+import { Menu, Bell, Phone, CreditCard, CalendarPlus } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import EventCard from '@/components/events/EventCard'
 import { eventListings } from '@/data/events'
+import DemoTools from '@/components/dev/DemoTools'
 
 type PreviewMode = 'active' | 'new-with-events' | 'new-no-events'
 
 const actionItems = [
   {
-    icon: Clock,
-    text: 'Two people want to reveal — choose who to move forward with.',
-    badge: '18h left',
-    href: '/matches',
+    icon: CreditCard,
+    text: 'Pay your share to keep your table at Ilé Garden.',
+    badge: 'Pending',
+    href: '/matches/date/reserve',
   },
   {
-    icon: CreditCard,
-    text: 'Complete your payment to lock your reservation.',
-    badge: 'Pending',
+    icon: Phone,
+    text: 'Your call with Kwame.',
+    badge: 'Thu 6 PM',
     href: '/matches',
   },
 ]
@@ -45,65 +46,68 @@ export default function HomeContent() {
     <>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className="app-header flex items-center justify-between px-6 py-4">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
           aria-label="Open menu"
+          className="-m-3 p-3"
         >
           <Menu size={22} className="text-ink" />
         </button>
 
-        <Logo variant="full" height={26} />
+        <Logo variant="full" height={26} className="lg:invisible" />
 
         <Link
           href="/notifications"
           aria-label="Notifications"
           className="relative flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft"
         >
-          <Bell size={18} className="text-accent-primary" />
+          <Bell size={18} className="text-accent-strong" />
           {isActive && (
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-400" />
           )}
         </Link>
       </div>
 
-      <main className="mx-auto max-w-md px-6 pb-12">
-        <div className="mb-4 flex gap-2 overflow-x-auto rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setPreviewMode('active')}
-            className={`shrink-0 rounded-pill px-3 py-1 ${
-              previewMode === 'active'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Active user
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreviewMode('new-with-events')}
-            className={`shrink-0 rounded-pill px-3 py-1 ${
-              previewMode === 'new-with-events'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            New user, events nearby
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreviewMode('new-no-events')}
-            className={`shrink-0 rounded-pill px-3 py-1 ${
-              previewMode === 'new-no-events'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            New user, no events
-          </button>
-        </div>
+      <main className="mx-auto grid max-w-md gap-6 px-6 pb-12 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8">
+        <DemoTools>
+          <div className="flex gap-2 overflow-x-auto lg:col-span-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setPreviewMode('active')}
+              className={`shrink-0 rounded-pill px-3 py-1 ${
+                previewMode === 'active'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Active user
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewMode('new-with-events')}
+              className={`shrink-0 rounded-pill px-3 py-1 ${
+                previewMode === 'new-with-events'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              New user, events nearby
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewMode('new-no-events')}
+              className={`shrink-0 rounded-pill px-3 py-1 ${
+                previewMode === 'new-no-events'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              New user, no events
+            </button>
+          </div>
+        </DemoTools>
 
         <div className="card-glass">
           <p className="text-sm text-ink-muted">
@@ -111,11 +115,14 @@ export default function HomeContent() {
           </p>
           {isActive ? (
             <>
-              <h2 className="mt-1 text-xl font-bold text-ink">
-                You rated 6 people last night.
+              <h2 className="mt-1 text-2xl font-bold leading-snug text-ink">
+                Tunde chose you back, and he&apos;s suggested a time to talk.
               </h2>
-              <p className="mt-2 text-sm text-ink-muted">
-                2 people you chose also chose you.
+              <Link href="/matches/schedule/review" className="btn-primary mt-5 w-full lg:w-auto">
+                See the time
+              </Link>
+              <p className="mt-4 text-sm text-ink-muted">
+                Last night you rated 6 people. 2 of them chose you too.
               </p>
             </>
           ) : (
@@ -126,9 +133,9 @@ export default function HomeContent() {
         </div>
 
         {isActive && (
-          <section className="mt-6">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-muted">
-              Action
+          <section>
+            <h3 className="mb-3 text-lg font-bold text-ink">
+              Also waiting for you
             </h3>
             <div className="flex flex-col gap-3">
               {actionItems.map((action) => (
@@ -138,9 +145,9 @@ export default function HomeContent() {
                   className="flex items-center gap-3 rounded-lg border border-accent-mid/50 bg-white p-4 text-left"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                    <action.icon size={18} className="text-accent-primary" />
+                    <action.icon size={18} className="text-accent-strong" />
                   </span>
-                  <span className="flex-1 text-sm text-ink">
+                  <span className="flex-1 text-base text-ink">
                     {action.text}
                   </span>
                   <span className="shrink-0 rounded-pill bg-accent-soft px-2 py-1 text-xs font-medium text-ink">
@@ -152,9 +159,9 @@ export default function HomeContent() {
           </section>
         )}
 
-        <section className="mt-6">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-muted">
-            {isActive ? 'Upcoming' : 'Events'}
+        <section>
+          <h3 className="mb-3 text-lg font-bold text-ink">
+            {isActive ? 'Your next event' : 'Events near you'}
           </h3>
 
           {isActive && (
@@ -163,8 +170,8 @@ export default function HomeContent() {
               <p className="mt-1 text-sm text-ink-muted">
                 Fri 8:00 PM · 6 guests
               </p>
-              <Link href="/events" className="btn-primary mt-4">
-                View roster
+              <Link href="/events/waiting-room" className="btn-secondary mt-4">
+                See who is coming
               </Link>
             </div>
           )}
@@ -179,12 +186,12 @@ export default function HomeContent() {
 
           {previewMode === 'new-no-events' && (
             <div className="flex flex-col items-center rounded-lg border border-dashed border-accent-mid bg-white p-6 text-center">
-              <CalendarPlus size={24} className="text-accent-primary" />
+              <CalendarPlus size={24} className="text-accent-strong" />
               <p className="mt-3 font-semibold text-ink">
                 No events near you right now.
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                Be the first — host one and invite the people you want
+                Be the first. Host one and invite the people you want
                 there.
               </p>
               <Link href="/events/host" className="btn-secondary mt-4">
@@ -194,9 +201,9 @@ export default function HomeContent() {
           )}
         </section>
 
-        <section className="mt-6">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-muted">
-            Match status
+        <section>
+          <h3 className="mb-3 text-lg font-bold text-ink">
+            Your matches
           </h3>
 
           {isActive ? (
@@ -207,15 +214,15 @@ export default function HomeContent() {
               <Logo variant="icon" height={40} />
               <div>
                 <p className="font-semibold text-ink">
-                  Kwame wants to talk
+                  Kwame, Tunde and Chidi
                 </p>
-                <p className="text-sm text-ink-muted">You chose him too</p>
+                <p className="text-sm text-ink-muted">3 people you both chose</p>
               </div>
             </Link>
           ) : (
             <div className="rounded-lg border border-accent-mid bg-white p-5 text-center">
               <p className="text-sm text-ink-muted">
-                No matches yet — your next event could change that.
+                No matches yet. Your next event could change that.
               </p>
             </div>
           )}

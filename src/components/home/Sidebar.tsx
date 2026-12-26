@@ -18,68 +18,74 @@ type Props = {
   onClose: () => void
 }
 
-export default function Sidebar({ open, onClose }: Props) {
+/** Shared by the slide-out menu on phones and the fixed one on wide screens. */
+export function SidebarContent({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname()
 
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <Logo variant="full" height={26} />
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="-m-3 p-3"
+          >
+            <X size={20} className="text-ink-muted" />
+          </button>
+        )}
+      </div>
+
+      <div className="mt-6 flex items-center gap-3 rounded-lg bg-accent-soft/60 p-3">
+        <Logo variant="icon" height={36} />
+        <div>
+          <p className="font-semibold text-ink">&ldquo;Lila&rdquo;</p>
+          <p className="text-xs text-ink-muted">Anonymous · Lagos</p>
+        </div>
+      </div>
+
+      <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
+          const Icon = item.icon
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onClose}
+              aria-current={isActive ? 'page' : undefined}
+              className={`flex items-center gap-3 rounded-md px-3 py-3 text-base font-medium transition-colors ${
+                isActive
+                  ? 'bg-accent-primary/50 text-ink'
+                  : 'text-ink-muted hover:bg-accent-soft/50'
+              }`}
+            >
+              <Icon size={20} />
+              {item.label}
+            </Link>
+          )
+        })}
+      </nav>
+
+      <p className="mt-auto pt-6 text-xs text-ink-muted">
+        Names stay hidden until you both choose to reveal.
+      </p>
+    </>
+  )
+}
+
+export default function Sidebar({ open, onClose }: Props) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex">
-      {/* Panel first in the flex row = renders on the left, where a
-          sidebar belongs. It was previously ordered after the backdrop,
-          which pushed it to the right — that was the bug. */}
+    <div className="fixed inset-0 z-50 flex lg:hidden">
       <div className="flex w-72 flex-col bg-white px-5 py-6 shadow-soft animate-slide-in-left">
-        <div className="flex items-center justify-between">
-          <span className="font-display text-lg font-bold text-ink">
-            gehtta
-          </span>
-          <button type="button" onClick={onClose} aria-label="Close menu">
-            <X size={20} className="text-ink-muted" />
-          </button>
-        </div>
-
-        <div className="mt-6 flex items-center gap-3 rounded-lg bg-accent-soft/60 p-3">
-          <Logo variant="icon" height={36} />
-          <div>
-            <p className="font-semibold text-ink">&ldquo;Lila&rdquo;</p>
-            <p className="text-xs text-ink-muted">Anonymous · Lagos</p>
-          </div>
-        </div>
-
-        <nav className="mt-6 flex flex-col gap-1">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href
-            const Icon = item.icon
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className={`flex items-center justify-between rounded-md px-3 py-3 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent-soft text-ink'
-                    : 'text-ink-muted hover:bg-accent-soft/50'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon size={18} />
-                  {item.label}
-                </span>
-                {isActive && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent-primary" />
-                )}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <p className="mt-auto pt-6 text-xs text-ink-muted">
-          Names stay hidden until you both choose to reveal.
-        </p>
+        <SidebarContent onClose={onClose} />
       </div>
 
-      {/* Backdrop second = fills the remaining space to the right of the
-          panel, and closes the drawer on click */}
+      {/* Tapping outside the menu closes it */}
       <div
         className="flex-1 bg-ink/30 animate-backdrop-fade-in"
         onClick={onClose}

@@ -29,7 +29,7 @@ export default function WaitingRoomCountdown({ targetTime, onComplete }: Props) 
   const seconds = totalSeconds % 60
 
   return (
-    <span>
+    <span suppressHydrationWarning>
       {minutes}:{seconds.toString().padStart(2, '0')}
     </span>
   )

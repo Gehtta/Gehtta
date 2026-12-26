@@ -198,7 +198,7 @@ export default function VoiceRecorder() {
                 ? 'Resume recording'
                 : 'Start recording'
           }
-          className={`flex h-24 w-24 items-center justify-center rounded-full bg-accent-primary text-white shadow-glow transition-transform disabled:opacity-50 ${
+          className={`flex h-24 w-24 items-center justify-center rounded-full bg-accent-primary text-ink shadow-glow transition-transform disabled:opacity-50 ${
             status === 'idle' ? 'animate-pulse-record' : ''
           }`}
         >
@@ -217,7 +217,7 @@ export default function VoiceRecorder() {
             ? `"${transcript}"`
             : speechSupported
               ? 'Start recording to see your live transcript appear here...'
-              : "Live transcription isn't supported in this browser — try Chrome or Edge. Recording itself still works fine."}
+              : "Live transcription isn't supported in this browser. Try Chrome or Edge. Recording itself still works fine."}
         </p>
       </div>
     </div>

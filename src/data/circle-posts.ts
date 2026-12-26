@@ -59,7 +59,7 @@ export const circlePosts: CirclePost[] = [
     category: 'Weekly Prompt',
     type: 'text',
     title: '23 matches this week 💜',
-    body: "If you had a match, tell us how it went (or how you're feeling about it) in the comments — good, bad, or still figuring it out.",
+    body: "If you had a match, tell us how it went (or how you're feeling about it) in the comments: good, bad, or still figuring it out.",
     date: 'This week',
     reactions: { '❤️': 41, '👎': 0, '👏': 9 },
     comments: [

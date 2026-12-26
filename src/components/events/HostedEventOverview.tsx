@@ -14,6 +14,7 @@ import AuthHeader from '@/components/auth/AuthHeader'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import EventCountdown from '@/components/events/EventCountdown'
+import DemoTools from '@/components/dev/DemoTools'
 
 type Guest = {
   name: string
@@ -72,35 +73,37 @@ export default function HostedEventOverview() {
       <main className="mx-auto max-w-md px-6 py-8">
         {/* TEMPORARY preview toggle — delete once this page reads a real
             event's actual state instead of two hardcoded examples */}
-        <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setStage('just-published')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              stage === 'just-published'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Just published
-          </button>
-          <button
-            type="button"
-            onClick={() => setStage('live')}
-            className={`flex-1 rounded-pill px-3 py-1 ${
-              stage === 'live'
-                ? 'bg-accent-primary text-white'
-                : 'text-ink-muted'
-            }`}
-          >
-            Live, filling up
-          </button>
-        </div>
+        <DemoTools>
+          <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setStage('just-published')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                stage === 'just-published'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Just published
+            </button>
+            <button
+              type="button"
+              onClick={() => setStage('live')}
+              className={`flex-1 rounded-pill px-3 py-1 ${
+                stage === 'live'
+                  ? 'bg-accent-primary text-ink'
+                  : 'text-ink-muted'
+              }`}
+            >
+              Live, filling up
+            </button>
+          </div>
+        </DemoTools>
 
         {stage === 'just-published' ? (
           <div className="text-center">
             <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft">
-              <Link2 size={28} className="text-accent-primary" />
+              <Link2 size={28} className="text-accent-strong" />
             </span>
             <h2 className="mt-5 text-xl font-bold text-ink">
               Your unlisted link is ready
@@ -142,7 +145,7 @@ export default function HostedEventOverview() {
                 rel="noopener noreferrer"
                 className="flex flex-col items-center gap-2 rounded-lg border border-accent-mid bg-white py-4 text-sm font-medium text-ink"
               >
-                <MessageCircle size={20} className="text-accent-primary" />
+                <MessageCircle size={20} className="text-accent-strong" />
                 WhatsApp
               </a>
               <button
@@ -150,14 +153,14 @@ export default function HostedEventOverview() {
                 onClick={handleCopy}
                 className="flex flex-col items-center gap-2 rounded-lg border border-accent-mid bg-white py-4 text-sm font-medium text-ink"
               >
-                <Copy size={20} className="text-accent-primary" />
+                <Copy size={20} className="text-accent-strong" />
                 {copied ? 'Copied!' : 'Copy'}
               </button>
               <Link
                 href="/events/host"
                 className="flex flex-col items-center gap-2 rounded-lg border border-accent-mid bg-white py-4 text-sm font-medium text-ink"
               >
-                <Pencil size={20} className="text-accent-primary" />
+                <Pencil size={20} className="text-accent-strong" />
                 Edit
               </Link>
             </div>
@@ -171,7 +174,7 @@ export default function HostedEventOverview() {
         ) : (
           <div>
             <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft">
-              <CalendarCheck size={28} className="text-accent-primary" />
+              <CalendarCheck size={28} className="text-accent-strong" />
             </span>
             <h2 className="mt-5 text-center text-xl font-bold text-ink">
               Your event is live.
@@ -203,7 +206,7 @@ export default function HostedEventOverview() {
                 <button
                   type="button"
                   aria-label="Invite more guests"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-accent-mid text-accent-primary"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-accent-mid text-accent-strong"
                 >
                   <Plus size={16} />
                 </button>
@@ -264,7 +267,7 @@ export default function HostedEventOverview() {
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-ink-muted">Monthly salary</span>
-                <span className="font-medium text-ink">₦0 – ₦100,000</span>
+                <span className="font-medium text-ink">₦0 to ₦100,000</span>
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-ink-muted">Request places</span>
@@ -272,7 +275,7 @@ export default function HostedEventOverview() {
               </div>
               <Link
                 href="/events/host"
-                className="mt-2 inline-block text-sm font-semibold text-accent-primary"
+                className="mt-2 inline-block text-sm font-semibold text-accent-strong"
               >
                 Edit details →
               </Link>

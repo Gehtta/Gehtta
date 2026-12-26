@@ -36,13 +36,13 @@ export default function EventCard({
   const seatsText =
     detail ??
     (seatsLeftMale !== undefined && seatsLeftFemale !== undefined
-      ? `${seatsLeftMale}M · ${seatsLeftFemale}F left`
+      ? `Places left: ${seatsLeftFemale} for women, ${seatsLeftMale} for men`
       : null)
 
   const actionClass =
     actionLabel === 'Join' || actionLabel === 'Start'
-      ? 'shrink-0 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-white shadow-glow'
-      : 'shrink-0 rounded-pill border border-accent-mid px-4 py-2 text-sm font-semibold text-ink hover:bg-accent-soft'
+      ? 'shrink-0 rounded-pill bg-accent-primary px-5 py-3 text-sm font-semibold text-ink shadow-glow'
+      : 'shrink-0 rounded-pill border border-accent-mid px-5 py-3 text-sm font-semibold text-ink hover:bg-accent-soft'
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-accent-mid bg-white p-4">
@@ -56,7 +56,7 @@ export default function EventCard({
         <p className="font-semibold text-ink">{name}</p>
         <p className="mt-0.5 text-sm text-ink-muted">{subtitle}</p>
         {seatsText && (
-          <p className="mt-0.5 text-xs text-ink-muted">{seatsText}</p>
+          <p className="mt-0.5 text-sm text-ink-muted">{seatsText}</p>
         )}
       </div>
 

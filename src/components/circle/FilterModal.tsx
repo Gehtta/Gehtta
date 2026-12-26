@@ -40,7 +40,7 @@ export default function FilterModal({ open, onClose, selected, onSelect }: Props
             onClick={() => choose(null)}
             className={`rounded-pill border px-4 py-2 text-sm font-medium ${
               selected === null
-                ? 'border-accent-primary bg-accent-soft text-ink'
+                ? 'border-accent-strong bg-accent-soft text-ink'
                 : 'border-accent-mid text-ink-muted'
             }`}
           >
@@ -53,7 +53,7 @@ export default function FilterModal({ open, onClose, selected, onSelect }: Props
               onClick={() => choose(cat)}
               className={`rounded-pill border px-4 py-2 text-sm font-medium ${
                 selected === cat
-                  ? 'border-accent-primary bg-accent-soft text-ink'
+                  ? 'border-accent-strong bg-accent-soft text-ink'
                   : 'border-accent-mid text-ink-muted'
               }`}
             >

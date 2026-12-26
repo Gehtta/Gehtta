@@ -13,7 +13,7 @@ export default function ResendCountdown({ seconds = 24 }: { seconds?: number }) 
 
   if (remaining <= 0) {
     return (
-      <button type="button" className="text-sm font-semibold text-accent-primary">
+      <button type="button" className="text-sm font-semibold text-accent-strong">
         Resend code
       </button>
     )

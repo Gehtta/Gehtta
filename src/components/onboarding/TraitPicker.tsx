@@ -55,9 +55,10 @@ export default function TraitPicker({
             key={trait}
             type="button"
             onClick={() => toggle(trait)}
-            className={`rounded-pill border px-4 py-2 text-sm font-medium transition-colors ${
+            aria-pressed={isSelected}
+            className={`rounded-pill border px-4 py-2.5 text-base font-medium transition-colors ${
               isSelected
-                ? 'border-accent-primary bg-accent-soft text-ink'
+                ? 'border-accent-strong bg-accent-soft text-ink'
                 : 'border-accent-mid bg-white text-ink-muted'
             }`}
           >

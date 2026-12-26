@@ -24,7 +24,7 @@ export default function FeedbackModal({ onSubmit, onClose }: Props) {
       >
         <h2 className="text-lg font-bold text-ink">How did it go?</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Private to you — it helps us find better matches.
+          Private to you. It helps us find better matches.
         </p>
 
         <div className="mt-4 flex justify-between">
@@ -52,7 +52,7 @@ export default function FeedbackModal({ onSubmit, onClose }: Props) {
               onClick={() => setSeeAgain('yes')}
               className={
                 seeAgain === 'yes'
-                  ? 'flex-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-white'
+                  ? 'flex-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-ink'
                   : 'flex-1 rounded-pill border border-accent-mid px-4 py-2 text-sm font-semibold text-ink'
               }
             >
@@ -63,7 +63,7 @@ export default function FeedbackModal({ onSubmit, onClose }: Props) {
               onClick={() => setSeeAgain('not-sure')}
               className={
                 seeAgain === 'not-sure'
-                  ? 'flex-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-white'
+                  ? 'flex-1 rounded-pill bg-accent-primary px-4 py-2 text-sm font-semibold text-ink'
                   : 'flex-1 rounded-pill border border-accent-mid px-4 py-2 text-sm font-semibold text-ink'
               }
             >

@@ -45,7 +45,7 @@ export default function PhotoUpload() {
       </div>
 
       <div className="mt-8 flex items-center gap-2 rounded-pill bg-accent-soft px-4 py-3 text-sm text-ink">
-        <Lock size={16} className="shrink-0 text-accent-primary" />
+        <Lock size={16} className="shrink-0 text-accent-strong" />
         Hidden until you both choose to reveal
       </div>
 
@@ -86,7 +86,7 @@ export default function PhotoUpload() {
             <button
               type="button"
               onClick={handleRetake}
-              className="text-sm font-medium text-accent-primary"
+              className="text-sm font-medium text-accent-strong"
             >
               Retake photo
             </button>
