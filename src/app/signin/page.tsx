@@ -3,6 +3,7 @@ import { Mail } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
+import Logo from '@/components/ui/Logo'
 
 export default function SignInPage() {
   return (
@@ -10,9 +11,7 @@ export default function SignInPage() {
       <AuthHeader title="Welcome back" />
 
       <main className="mx-auto max-w-md px-6 py-8">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-xl font-bold text-accent-strong">
-          g
-        </span>
+        <Logo variant="full" height={40} priority />
 
         <h2 className="mt-6 text-2xl font-bold text-ink">
           Good to see you again.
