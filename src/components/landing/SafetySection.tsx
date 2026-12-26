@@ -8,8 +8,8 @@ const items = [
 export default function SafetySection() {
   return (
     <section id="safety" className="scroll-mt-0 bg-ink text-bg">
-      <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
-        <h2 className="max-w-3xl text-4xl font-bold leading-[1.04] md:text-6xl">
+      <div className="mx-auto max-w-[1536px] px-5 py-16 md:px-8 lg:px-12 md:py-16">
+        <h2 className="max-w-3xl text-4xl lg:max-w-none font-bold leading-[1.04] md:text-6xl">
           Some things are only yours to tell
         </h2>
         <p className="mt-5 text-lg md:text-xl">

@@ -10,7 +10,7 @@ const links = [
 
 export default function Footer() {
   return (
-    <footer className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
+    <footer className="mx-auto flex max-w-[1536px] flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8 lg:px-12">
       <div>
         <Logo variant="full" height={28} />
         <p className="mt-2 text-sm text-ink-muted">© 2026 Gehtta</p>

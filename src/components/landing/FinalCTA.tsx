@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export default function FinalCTA() {
   return (
-    <section className="bg-accent-soft px-5 py-20 text-center md:py-32">
+    <section className="bg-accent-soft px-5 py-20 text-center md:py-20">
       <h2 className="mx-auto max-w-4xl text-[clamp(2.6rem,6.4vw,5rem)] font-bold leading-none tracking-tight text-balance">
         Somebody interesting is about to say hello.
       </h2>

@@ -3,7 +3,7 @@ const stops = [
   {
     title: 'Get out of the chat',
     text: 'Pick an evening and turn up, from your sofa or with your friends. Several real conversations in one night, and no endless texting.',
-    road: 'M0 190C70 190 90 222 180 222S290 190 360 190',
+    road: 'M-400 190H0C70 190 90 222 180 222S290 190 360 190',
     art: (
       <>
         <path className="fill-accent-primary" d="M112 40h120v160H112z" />
@@ -29,7 +29,7 @@ const stops = [
   {
     title: 'Take it somewhere',
     text: 'When it is mutual, Gehtta keeps it moving: a call, a reveal, then a table for two. You decide every step, and you can stop at any of them.',
-    road: 'M0 190C70 190 100 216 180 216S290 190 360 190',
+    road: 'M0 190C70 190 100 216 180 216S290 190 360 190H760',
     art: (
       <>
         <path className="fill-bg" d="M92 118h176l-12 16H104z" />
@@ -44,9 +44,9 @@ const stops = [
 
 export default function GoingSomewhere() {
   return (
-    <section id="why" className="scroll-mt-0 bg-accent-mid">
-      <div className="mx-auto max-w-6xl py-16 md:py-24">
-        <div className="px-5 md:px-8 lg:flex lg:items-end lg:gap-16">
+    <section id="why" className="scroll-mt-0 overflow-x-clip bg-accent-mid">
+      <div className="mx-auto max-w-[1536px] py-16 md:py-16">
+        <div className="px-5 md:px-8 lg:px-12 lg:flex lg:items-end lg:gap-16">
           <h2 className="text-[clamp(2.4rem,5.6vw,4.4rem)] font-bold leading-none tracking-tight lg:flex-1">
             Get out. Meet him. Go somewhere with it.
           </h2>
@@ -63,15 +63,15 @@ export default function GoingSomewhere() {
           </div>
         </div>
 
-        <ol className="mt-12 grid gap-y-12 md:grid-cols-3">
+        <ol className="mt-12 grid gap-y-12 md:mt-6 md:grid-cols-3">
           {stops.map((stop) => (
             <li key={stop.title}>
-              <svg viewBox="0 0 360 250" aria-hidden="true" className="block w-full">
+              <svg viewBox="0 0 360 250" aria-hidden="true" className="block w-full overflow-visible">
                 <path d={stop.road} fill="none" className="stroke-ink" strokeWidth="34" />
                 <path d={stop.road} fill="none" className="stroke-bg" strokeWidth="3" strokeDasharray="16 14" />
                 {stop.art}
               </svg>
-              <div className="mt-3 px-5 md:px-8">
+              <div className="mt-3 px-5 md:px-8 lg:px-12">
                 <h3 className="text-2xl font-bold">{stop.title}</h3>
                 <p className="mt-1.5 text-[17px]">{stop.text}</p>
               </div>

@@ -18,7 +18,7 @@ const points = [
 export default function NotOnDisplay() {
   return (
     <section className="bg-accent-primary">
-      <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-16 md:px-8 md:py-24 lg:flex-row lg:items-center lg:gap-16">
+      <div className="mx-auto flex max-w-[1536px] flex-col gap-12 px-5 py-16 md:px-8 lg:px-12 md:py-16 lg:flex-row lg:items-center lg:gap-16">
         <div className="min-w-0 flex-1">
           <h2 className="text-[clamp(2.4rem,5.6vw,4.4rem)] font-bold leading-none tracking-tight">
             You are not on display here.

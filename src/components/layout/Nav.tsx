@@ -16,7 +16,7 @@ export default function Nav() {
   const [open, setOpen] = useState(false)
 
   return (
-    <nav aria-label="Main" className="relative z-10 mx-auto max-w-6xl px-5 py-5 md:px-8">
+    <nav aria-label="Main" className="relative z-10 mx-auto max-w-[1536px] px-5 py-4 md:px-8 lg:px-12">
       <div className="flex items-center justify-between gap-4">
         <Link href="/" aria-label="Gehtta home">
           <Logo variant="full" height={34} priority />

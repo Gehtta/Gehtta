@@ -45,8 +45,8 @@ const steps = [
 
 export default function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-16 pt-6 md:px-8 md:pb-24">
-      <h2 className="max-w-3xl text-4xl font-bold leading-[1.04] md:text-6xl">
+    <section id="how" className="mx-auto max-w-[1536px] scroll-mt-6 px-5 pb-16 pt-6 md:px-8 lg:px-12 md:pb-16">
+      <h2 className="max-w-3xl lg:max-w-none text-4xl font-bold leading-[1.04] md:text-6xl">
         One evening, four small decisions, all of them yours
       </h2>
       <ol className="mt-10 grid gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,7 +54,7 @@ export default function HowItWorks() {
           <li key={step.title}>
             <div
               aria-hidden="true"
-              className={`flex h-44 items-center justify-center rounded-[28px] ${step.tile}`}
+              className={`flex h-44 lg:h-52 items-center justify-center rounded-[28px] ${step.tile}`}
             >
               {step.art}
             </div>

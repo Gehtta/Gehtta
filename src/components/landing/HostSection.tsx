@@ -6,7 +6,7 @@ export default function HostSection() {
   return (
     <section
       id="host"
-      className="mx-auto flex max-w-6xl scroll-mt-0 flex-col gap-12 px-5 py-16 md:px-8 md:py-24 lg:flex-row lg:items-center lg:gap-16"
+      className="mx-auto flex max-w-[1536px] scroll-mt-0 flex-col gap-12 px-5 py-16 md:px-8 lg:px-12 md:py-16 lg:flex-row lg:items-center lg:gap-16"
     >
       <div className="min-w-0 flex-1 rounded-[34px] bg-accent-soft p-6 md:p-10">
         <div
