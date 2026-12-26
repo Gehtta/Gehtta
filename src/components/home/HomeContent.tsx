@@ -2,31 +2,24 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Menu, Bell, Phone, CreditCard, CalendarPlus } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Bell, CalendarPlus, CreditCard, Menu, Phone, Utensils } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import EventCard from '@/components/events/EventCard'
-import { eventListings } from '@/data/events'
+import AddToCalendar from '@/components/events/AddToCalendar'
 import DemoTools from '@/components/dev/DemoTools'
+import { dayOf, eventListings, findEvent } from '@/data/events'
+import { people } from '@/data/people'
+import {
+  checksDone,
+  continueJoining,
+  startJourney,
+  useJourney,
+  useReady,
+} from '@/lib/journey'
 
-type PreviewMode = 'active' | 'new-with-events' | 'new-no-events'
-
-const actionItems = [
-  {
-    icon: CreditCard,
-    text: 'Pay your share to keep your table at Ilé Garden.',
-    badge: 'Pending',
-    href: '/matches/date/reserve',
-  },
-  {
-    icon: Phone,
-    text: 'Your call with Kwame.',
-    badge: 'Thu 6 PM',
-    href: '/matches',
-  },
-]
-
-const nearbyEvents = eventListings
+type View = 'new' | 'booked' | 'active' | 'no-events'
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -36,11 +29,17 @@ function getGreeting() {
 }
 
 export default function HomeContent() {
+  const router = useRouter()
+  const ready = useReady()
+  const me = useJourney()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [previewMode, setPreviewMode] = useState<PreviewMode>('active')
+  const [demoView, setDemoView] = useState<View | null>(null)
 
-  const secretName = 'Lila'
-  const isActive = previewMode === 'active'
+  const view: View = demoView ?? (me.attended ? 'active' : me.places.length ? 'booked' : 'new')
+  const booked = findEvent(me.places.at(-1) ?? null)
+  const others = eventListings.filter((event) => !me.places.includes(event.id))
+
+  const join = (id: string, price: number) => router.push(continueJoining(id, price > 0))
 
   return (
     <>
@@ -61,173 +60,211 @@ export default function HomeContent() {
         <Link
           href="/notifications"
           aria-label="Notifications"
-          className="relative flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft"
+          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft"
         >
-          <Bell size={18} className="text-accent-strong" />
-          {isActive && (
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-400" />
+          <Bell size={20} className="text-accent-strong" />
+          {ready && view === 'active' && (
+            <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-red-500" />
           )}
         </Link>
       </div>
 
-      <main className="mx-auto grid max-w-md gap-6 px-6 pb-12 lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-8">
-        <DemoTools>
-          <div className="flex gap-2 overflow-x-auto lg:col-span-2 rounded-md bg-accent-soft/40 p-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setPreviewMode('active')}
-              className={`shrink-0 rounded-pill px-3 py-1 ${
-                previewMode === 'active'
-                  ? 'bg-accent-primary text-ink'
-                  : 'text-ink-muted'
-              }`}
-            >
-              Active user
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewMode('new-with-events')}
-              className={`shrink-0 rounded-pill px-3 py-1 ${
-                previewMode === 'new-with-events'
-                  ? 'bg-accent-primary text-ink'
-                  : 'text-ink-muted'
-              }`}
-            >
-              New user, events nearby
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewMode('new-no-events')}
-              className={`shrink-0 rounded-pill px-3 py-1 ${
-                previewMode === 'new-no-events'
-                  ? 'bg-accent-primary text-ink'
-                  : 'text-ink-muted'
-              }`}
-            >
-              New user, no events
-            </button>
-          </div>
-        </DemoTools>
-
-        <div className="card-glass">
-          <p className="text-sm text-ink-muted">
-            {getGreeting()}, {secretName}
-          </p>
-          {isActive ? (
-            <>
-              <h2 className="mt-1 text-2xl font-bold leading-snug text-ink">
-                Tunde chose you back, and he&apos;s suggested a time to talk.
-              </h2>
-              <Link href="/matches/schedule/review" className="btn-primary mt-5 w-full lg:w-auto">
-                See the time
-              </Link>
-              <p className="mt-4 text-sm text-ink-muted">
-                Last night you rated 6 people. 2 of them chose you too.
-              </p>
-            </>
-          ) : (
-            <h2 className="mt-1 text-xl font-bold text-ink">
-              Welcome to Gehtta.
-            </h2>
-          )}
-        </div>
-
-        {isActive && (
-          <section>
-            <h3 className="mb-3 text-lg font-bold text-ink">
-              Also waiting for you
-            </h3>
-            <div className="flex flex-col gap-3">
-              {actionItems.map((action) => (
-                <Link
-                  key={action.text}
-                  href={action.href}
-                  className="flex items-center gap-3 rounded-lg border border-accent-mid/50 bg-white p-4 text-left"
+      {ready && (
+        <main className="mx-auto max-w-md px-6 pb-12 lg:max-w-6xl">
+          <DemoTools>
+            <div className="mb-5 flex flex-wrap gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
+              {(['new', 'booked', 'active', 'no-events'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setDemoView(option)}
+                  className={`rounded-pill px-3 py-1 ${view === option ? 'bg-accent-primary' : ''}`}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                    <action.icon size={18} className="text-accent-strong" />
-                  </span>
-                  <span className="flex-1 text-base text-ink">
-                    {action.text}
-                  </span>
-                  <span className="shrink-0 rounded-pill bg-accent-soft px-2 py-1 text-xs font-medium text-ink">
-                    {action.badge}
-                  </span>
-                </Link>
+                  Home: {option}
+                </button>
               ))}
+              <button type="button" onClick={() => startJourney({ secretName: 'Lila', dateOfBirth: '1997-04-12', work: 'Architect' })} className="rounded-pill px-3 py-1 underline">
+                Start again as a new member
+              </button>
             </div>
-          </section>
-        )}
+          </DemoTools>
 
-        <section>
-          <h3 className="mb-3 text-lg font-bold text-ink">
-            {isActive ? 'Your next event' : 'Events near you'}
-          </h3>
+          <p className="text-ink-muted">
+            {getGreeting()}, {me.secretName}
+          </p>
 
-          {isActive && (
-            <div className="rounded-lg border border-accent-mid bg-white p-5">
-              <p className="font-semibold text-ink">Classic Circle · Lagos</p>
-              <p className="mt-1 text-sm text-ink-muted">
-                Fri 8:00 PM · 6 guests
+          {view === 'new' && (
+            <>
+              <h1 className="mt-0.5 text-4xl font-bold leading-tight">Pick your first evening.</h1>
+              <div className="mt-5 grid gap-4 lg:grid-cols-3">
+                {eventListings.slice(0, 2).map((event, i) => (
+                  <section key={event.id} className="flex flex-col gap-3 rounded-lg border-2 border-accent-mid bg-white p-5">
+                    <div>
+                      <h2 className="text-2xl font-bold">{event.name}</h2>
+                      <p className="text-ink-muted">{event.subtitle}</p>
+                    </div>
+                    <p className="font-bold">
+                      {me.who === 'woman'
+                        ? `${event.seatsLeftFemale} places left for women`
+                        : `${event.seatsLeftMale} places left for men`}
+                    </p>
+                    {i === 0 ? (
+                      <button type="button" onClick={() => join(event.id, event.price)} className="btn-primary w-full">
+                        Save my place
+                      </button>
+                    ) : (
+                      <Link href={`/events/${event.id}`} className="btn-secondary w-full">
+                        See details
+                      </Link>
+                    )}
+                  </section>
+                ))}
+              </div>
+              <p className="mt-5 max-w-xl text-ink-muted">
+                An evening is all voice. You listen, you score, and nobody
+                sees your face.
               </p>
-              <Link href="/events/waiting-room" className="btn-secondary mt-4">
-                See who is coming
+              <Link href="/events" className="mt-2 inline-block py-2 font-bold text-accent-strong underline underline-offset-4">
+                See all events
               </Link>
-            </div>
+            </>
           )}
 
-          {previewMode === 'new-with-events' && (
-            <div className="flex flex-col gap-3">
-              {nearbyEvents.slice(0, 2).map((event) => (
-                <EventCard key={event.id} {...event} />
-              ))}
-            </div>
+          {view === 'booked' && booked && (
+            <>
+              <h1 className="mt-0.5 text-4xl font-bold leading-tight">
+                {dayOf(booked) ? `You're in for ${dayOf(booked)}.` : `You're in for ${booked.name}.`}
+              </h1>
+              <section className="mt-5 max-w-md rounded-lg bg-accent-mid p-5">
+                <h2 className="text-2xl font-bold">{booked.name}</h2>
+                <p>{booked.subtitle}</p>
+                <Link href="/events/waiting-room" className="btn-primary mt-5 w-full">
+                  Go to the waiting room
+                </Link>
+                <AddToCalendar event={booked} className="btn-secondary mt-3 w-full bg-white" />
+              </section>
+              <h2 className="mb-3 mt-8 text-xl font-bold">More evenings</h2>
+              <div className="grid gap-3 lg:grid-cols-2">
+                {others.map((event) => (
+                  <EventCard key={event.id} {...event} />
+                ))}
+              </div>
+            </>
           )}
 
-          {previewMode === 'new-no-events' && (
-            <div className="flex flex-col items-center rounded-lg border border-dashed border-accent-mid bg-white p-6 text-center">
-              <CalendarPlus size={24} className="text-accent-strong" />
-              <p className="mt-3 font-semibold text-ink">
-                No events near you right now.
+          {view === 'no-events' && (
+            <section className="mt-5 flex max-w-md flex-col items-center rounded-lg border-2 border-dashed border-accent-mid bg-white p-6 text-center">
+              <CalendarPlus size={28} className="text-accent-strong" />
+              <h1 className="mt-3 text-2xl font-bold">No events near you right now.</h1>
+              <p className="mt-1 text-ink-muted">
+                Be the first. Host one and invite the people you want there.
               </p>
-              <p className="mt-1 text-sm text-ink-muted">
-                Be the first. Host one and invite the people you want
-                there.
-              </p>
-              <Link href="/events/host" className="btn-secondary mt-4">
+              <Link href="/events/host" className="btn-primary mt-5 w-full">
                 Host an event
               </Link>
-            </div>
+            </section>
           )}
-        </section>
 
-        <section>
-          <h3 className="mb-3 text-lg font-bold text-ink">
-            Your matches
-          </h3>
+          {view === 'active' && <ActiveHome />}
 
-          {isActive ? (
-            <Link
-              href="/matches"
-              className="flex w-full items-center gap-3 rounded-lg border border-accent-mid bg-white p-4 text-left"
-            >
-              <Logo variant="icon" height={40} />
-              <div>
-                <p className="font-semibold text-ink">
-                  Kwame, Tunde and Chidi
-                </p>
-                <p className="text-sm text-ink-muted">3 people you both chose</p>
-              </div>
-            </Link>
-          ) : (
-            <div className="rounded-lg border border-accent-mid bg-white p-5 text-center">
-              <p className="text-sm text-ink-muted">
-                No matches yet. Your next event could change that.
-              </p>
-            </div>
+          {!checksDone(me) && view === 'new' && (
+            <p className="mt-6 text-ink-muted">
+              Before your first evening we&apos;ll ask for a quick NIN check
+              and a short voice intro.
+            </p>
           )}
-        </section>
-      </main>
+        </main>
+      )}
     </>
+  )
+}
+
+/** Home for someone who has been to an evening and has matches. */
+function ActiveHome() {
+  const { who, callTimes, places, tablePaid, restaurant } = useJourney()
+  const them = people[who]
+  const answered = Boolean(callTimes[them.suggested.name])
+  const next = findEvent(places.at(-1) ?? null)
+
+  const waiting = [
+    { icon: Phone, text: `Your call with ${them.calling.name}.`, badge: 'Thu, 6 PM', href: '/matches' },
+    tablePaid
+      ? {
+          icon: Utensils,
+          text: `Dinner with ${them.calling.name} at ${restaurant}.`,
+          badge: 'Wed, 7:30 PM',
+          href: '/matches/date/safety',
+        }
+      : {
+          icon: CreditCard,
+          text: `Pay your share to keep your table with ${them.calling.name}.`,
+          badge: 'To pay',
+          href: '/matches/date/reserve',
+        },
+  ]
+
+  return (
+    <div className="mt-1 grid gap-7 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <section className="rounded-lg bg-accent-mid p-6">
+        <h1 className="text-3xl font-bold leading-tight">
+          {answered
+            ? `You and ${them.suggested.name} talk ${callTimes[them.suggested.name]}.`
+            : `${them.suggested.name} chose you back, and ${them.they} sent times to talk.`}
+        </h1>
+        <Link href="/matches" className="btn-primary mt-5 w-full lg:w-auto">
+          {answered ? 'See my matches' : 'Pick a time'}
+        </Link>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-xl font-bold">Also waiting for you</h2>
+        <div className="flex flex-col gap-3">
+          {waiting.map(({ icon: Icon, text, badge, href }) => (
+            <Link
+              key={text}
+              href={href}
+              className="flex items-center gap-3 rounded-lg border-2 border-accent-mid bg-white p-4 hover:border-accent-strong"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft">
+                <Icon size={20} className="text-accent-strong" />
+              </span>
+              <span className="flex-1">{text}</span>
+              <span className="shrink-0 rounded-pill bg-accent-soft px-3 py-1 text-sm font-semibold">
+                {badge}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {next && (
+        <section>
+          <h2 className="mb-3 text-xl font-bold">Your next event</h2>
+          <div className="rounded-lg border-2 border-accent-mid bg-white p-5">
+            <p className="font-display text-xl font-bold">{next.name}</p>
+            <p className="mt-0.5 text-ink-muted">{next.subtitle}</p>
+            <Link href="/events/waiting-room" className="btn-secondary mt-4 w-full lg:w-auto">
+              Go to the waiting room
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-xl font-bold">Your matches</h2>
+        <Link
+          href="/matches"
+          className="flex items-center gap-3 rounded-lg border-2 border-accent-mid bg-white p-4 hover:border-accent-strong"
+        >
+          <Logo variant="icon" height={40} />
+          <span>
+            <span className="block font-bold">
+              {them.calling.name}, {them.suggested.name} and {them.chosen.name}
+            </span>
+            <span className="text-ink-muted">3 people you both chose</span>
+          </span>
+        </Link>
+      </section>
+    </div>
   )
 }

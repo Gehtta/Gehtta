@@ -1,91 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Menu, Heart } from 'lucide-react'
+import { Heart, Menu, X } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
+import { people } from '@/data/people'
+import { updateJourney, useJourney, useReady } from '@/lib/journey'
 import DemoTools, { showDemoTools } from '@/components/dev/DemoTools'
 
-type Match = {
-  name: string
-  gender: 'male' | 'female'
-  yourRating: number
-  traits: string[]
-  callStatus: 'not-scheduled' | 'proposed-by-them' | 'scheduled'
-  scheduledSlot?: string
-}
-
-// Split by the match's own gender so it's structurally impossible to
-// show a same-gender match — each list only ever gets shown to the
-// opposite-gender viewer below.
-const matchesForWomen: Match[] = [
-  {
-    name: 'Kwame',
-    gender: 'male',
-    yourRating: 9,
-    traits: ['Funny', 'Confident'],
-    callStatus: 'scheduled',
-    scheduledSlot: 'Thu 6 PM',
-  },
-  {
-    name: 'Tunde',
-    gender: 'male',
-    yourRating: 7,
-    traits: ['Thoughtful'],
-    callStatus: 'proposed-by-them',
-  },
-  {
-    name: 'Chidi',
-    gender: 'male',
-    yourRating: 8,
-    traits: ['Warm'],
-    callStatus: 'not-scheduled',
-  },
-]
-
-const matchesForMen: Match[] = [
-  {
-    name: 'Zainab',
-    gender: 'female',
-    yourRating: 9,
-    traits: ['Warm', 'Thoughtful'],
-    callStatus: 'scheduled',
-    scheduledSlot: 'Thu 6 PM',
-  },
-  {
-    name: 'Amara',
-    gender: 'female',
-    yourRating: 7,
-    traits: ['Curious'],
-    callStatus: 'proposed-by-them',
-  },
-  {
-    name: 'Ada',
-    gender: 'female',
-    yourRating: 8,
-    traits: ['Funny'],
-    callStatus: 'not-scheduled',
-  },
-]
+const SUGGESTED_TIMES = ['Friday, 8:00 PM', 'Saturday, 5:00 PM', 'Sunday, 7:00 PM']
 
 type ViewState = 'new-user' | 'no-mutual' | 'has-matches'
 
 export default function MatchesPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // TEMPORARY — stands in for the real signed-in user's gender until
-  // auth exists. Matches shown are always the opposite gender of this.
-  const [viewingAs, setViewingAs] = useState<'male' | 'female'>('female')
-  const matches = viewingAs === 'female' ? matchesForWomen : matchesForMen
+  const ready = useReady()
+  const me = useJourney()
+  const [demoAs, setDemoAs] = useState<'woman' | 'man' | null>(null)
+  const who = demoAs ?? me.who
+  const them = people[who]
 
-  // Default is 'new-user' — a brand new user who hasn't attended an
-  // event or matched with anyone yet sees this same no-mutual layout,
-  // per your note. The toggle lets you preview all 3 real scenarios.
-  const [viewState, setViewState] = useState<ViewState>(
-    showDemoTools ? 'new-user' : 'has-matches'
-  )
+  const [demoView, setDemoView] = useState<ViewState | null>(showDemoTools ? 'new-user' : null)
+  const viewState = demoView ?? (me.attended ? 'has-matches' : 'new-user')
   const ratedCount = viewState === 'no-mutual' ? 3 : 0
+
+  const agreed = me.callTimes[them.suggested.name]
+  const sent = me.sentTimes[them.chosen.name]
+  const sentBack = me.sentTimes[them.suggested.name]
 
   return (
     <>
@@ -108,9 +51,9 @@ export default function MatchesPage() {
           <div className="mb-3 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
             <button
               type="button"
-              onClick={() => setViewingAs('female')}
+              onClick={() => setDemoAs('woman')}
               className={`flex-1 rounded-pill px-3 py-1 ${
-                viewingAs === 'female'
+                who === 'woman'
                   ? 'bg-accent-primary text-ink'
                   : 'text-ink-muted'
               }`}
@@ -119,9 +62,9 @@ export default function MatchesPage() {
             </button>
             <button
               type="button"
-              onClick={() => setViewingAs('male')}
+              onClick={() => setDemoAs('man')}
               className={`flex-1 rounded-pill px-3 py-1 ${
-                viewingAs === 'male'
+                who === 'man'
                   ? 'bg-accent-primary text-ink'
                   : 'text-ink-muted'
               }`}
@@ -135,7 +78,7 @@ export default function MatchesPage() {
           <div className="mb-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
             <button
               type="button"
-              onClick={() => setViewState('new-user')}
+              onClick={() => setDemoView('new-user')}
               className={`flex-1 rounded-pill px-3 py-1 ${
                 viewState === 'new-user'
                   ? 'bg-accent-primary text-ink'
@@ -146,7 +89,7 @@ export default function MatchesPage() {
             </button>
             <button
               type="button"
-              onClick={() => setViewState('no-mutual')}
+              onClick={() => setDemoView('no-mutual')}
               className={`flex-1 rounded-pill px-3 py-1 ${
                 viewState === 'no-mutual'
                   ? 'bg-accent-primary text-ink'
@@ -157,7 +100,7 @@ export default function MatchesPage() {
             </button>
             <button
               type="button"
-              onClick={() => setViewState('has-matches')}
+              onClick={() => setDemoView('has-matches')}
               className={`flex-1 rounded-pill px-3 py-1 ${
                 viewState === 'has-matches'
                   ? 'bg-accent-primary text-ink'
@@ -169,7 +112,7 @@ export default function MatchesPage() {
           </div>
         </DemoTools>
 
-        {viewState !== 'has-matches' ? (
+        {!ready ? null : viewState !== 'has-matches' ? (
           <div className="mt-16 text-center">
             <Heart size={40} className="mx-auto text-accent-mid" />
             <h2 className="mt-6 text-xl font-bold text-ink">
@@ -185,63 +128,134 @@ export default function MatchesPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-3">
-            {matches.map((match) => (
-              <div
-                key={match.name}
-                className="rounded-lg border border-accent-mid bg-white p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                      match.gender === 'female'
-                        ? 'bg-accent-primary'
-                        : 'bg-accent-mid'
-                    }`}
-                  >
-                    <Logo variant="icon" height={24} bare />
-                  </span>
-                  <div>
-                    <p className="font-semibold text-ink">{match.name}</p>
-                    <p className="text-xs text-ink-muted">
-                      {match.callStatus === 'scheduled' && `Call: ${match.scheduledSlot}`}
-                      {match.callStatus === 'proposed-by-them' && 'Call: They suggested a time'}
-                      {match.callStatus === 'not-scheduled' && 'Call: Not scheduled'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-sm text-ink-muted">
-                  <span>Your rating: {match.yourRating}/10</span>
-                  <span>{match.traits.join(', ')}</span>
-                </div>
-
-                {match.callStatus === 'scheduled' && (
-                  <Link href="/matches/call" className="btn-primary mt-4 w-full">
-                    Join call
-                  </Link>
-                )}
-                {match.callStatus === 'proposed-by-them' && (
-                  <Link
-                    href="/matches/schedule/review"
-                    className="btn-primary mt-4 w-full"
-                  >
-                    See the suggested time
-                  </Link>
-                )}
-                {match.callStatus === 'not-scheduled' && (
-                  <Link
-                    href="/matches/schedule"
-                    className="btn-primary mt-4 w-full"
-                  >
-                    Schedule call
-                  </Link>
-                )}
+          <>
+            {me.justEnded && (
+              <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-accent-soft p-5">
+                <p>
+                  That one ended there. Nobody is told who decided, and your
+                  other matches are still here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => updateJourney({ justEnded: false })}
+                  aria-label="Dismiss"
+                  className="-m-2 p-2"
+                >
+                  <X size={20} />
+                </button>
               </div>
-            ))}
-          </div>
+            )}
+
+            <div className="grid items-start gap-4 lg:grid-cols-3">
+              <MatchCard
+                who={who}
+                name={them.suggested.name}
+                note={
+                  agreed
+                    ? `Your call is ${agreed}`
+                    : sentBack
+                      ? `You sent ${sentBack.length === 1 ? 'a time' : `${sentBack.length} times`}. ${them.They} picks next.`
+                      : `${them.They} is free at these times. Tap one.`
+                }
+                highlight={!agreed && !sentBack}
+              >
+                {agreed ? (
+                  <button
+                    type="button"
+                    onClick={() => updateJourney({ callTimes: without(me.callTimes, them.suggested.name) })}
+                    className="btn-secondary w-full"
+                  >
+                    Change the time
+                  </button>
+                ) : sentBack ? null : (
+                  <>
+                    {SUGGESTED_TIMES.map((time) => (
+                      <button
+                        key={time}
+                        type="button"
+                        onClick={() =>
+                          updateJourney({ callTimes: { ...me.callTimes, [them.suggested.name]: time } })
+                        }
+                        className="btn-primary w-full"
+                      >
+                        {time}
+                      </button>
+                    ))}
+                    <Link
+                      href={`/matches/schedule?with=${them.suggested.name}`}
+                      className="mx-auto p-2.5 font-bold text-accent-strong underline underline-offset-4"
+                    >
+                      None of these work
+                    </Link>
+                  </>
+                )}
+              </MatchCard>
+
+              <MatchCard
+                who={who}
+                name={them.calling.name}
+                note={me.photo ? 'Your call is Thursday, 6:00 PM' : 'Your call is Thursday, 6:00 PM. Add your photo first. It stays hidden until you say yes.'}
+              >
+                <Link href={me.photo ? '/matches/call' : '/onboarding/photo'} className="btn-primary w-full">
+                  {me.photo ? 'Join call' : 'Add my photo'}
+                </Link>
+              </MatchCard>
+
+              <MatchCard
+                who={who}
+                name={them.chosen.name}
+                note={
+                  sent
+                    ? `You sent ${sent.length === 1 ? 'a time' : `${sent.length} times`}. ${them.They} picks next.`
+                    : 'You both chose each other'
+                }
+              >
+                <Link href={`/matches/schedule?with=${them.chosen.name}`} className="btn-secondary w-full">
+                  {sent ? 'Change the times' : 'Suggest times'}
+                </Link>
+              </MatchCard>
+            </div>
+          </>
         )}
       </main>
     </>
+  )
+}
+
+const without = (times: Record<string, string>, name: string) =>
+  Object.fromEntries(Object.entries(times).filter(([key]) => key !== name))
+
+function MatchCard({
+  who,
+  name,
+  note,
+  highlight,
+  children,
+}: {
+  who: 'woman' | 'man'
+  name: string
+  note: string
+  highlight?: boolean
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={`rounded-lg border-2 bg-white p-5 ${highlight ? 'border-accent-strong' : 'border-accent-mid'}`}
+    >
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-full ${
+            who === 'man' ? 'bg-accent-primary' : 'bg-accent-mid'
+          }`}
+        >
+          <Logo variant="icon" height={26} bare />
+        </span>
+        <div>
+          <h2 className="text-xl font-bold">{name}</h2>
+          <p className="text-ink-muted">{note}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-col gap-2.5 empty:hidden">{children}</div>
+    </section>
   )
 }

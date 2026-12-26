@@ -4,7 +4,12 @@ import { useRef, useState, ClipboardEvent, KeyboardEvent } from 'react'
 
 const LENGTH = 6
 
-export default function OtpInput() {
+type Props = {
+  /** Runs as soon as the last digit is in, typed or pasted */
+  onComplete?: (code: string) => void
+}
+
+export default function OtpInput({ onComplete }: Props) {
   const [values, setValues] = useState<string[]>(Array(LENGTH).fill(''))
   const inputsRef = useRef<(HTMLInputElement | null)[]>([])
 
@@ -13,6 +18,7 @@ export default function OtpInput() {
     const next = [...values]
     next[index] = value
     setValues(next)
+    if (next.every(Boolean)) onComplete?.(next.join(''))
     if (value && index < LENGTH - 1) {
       inputsRef.current[index + 1]?.focus()
     }
@@ -31,6 +37,7 @@ export default function OtpInput() {
     e.preventDefault()
     setValues(Array.from({ length: LENGTH }, (_, i) => digits[i] ?? ''))
     inputsRef.current[Math.min(digits.length, LENGTH - 1)]?.focus()
+    if (digits.length === LENGTH) onComplete?.(digits)
   }
 
   return (

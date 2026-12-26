@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Menu } from 'lucide-react'
+import { Menu, Minus, Plus } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import CyclingCaption from '@/components/events/CyclingCaption'
 import TraitPicker from '@/components/onboarding/TraitPicker'
 import DemoTools from '@/components/dev/DemoTools'
-
-const RATING_TRAITS = ['Warm', 'Funny', 'Thoughtful', 'Confident']
+import { RATING_WORDS } from '@/data/people'
+import { updateJourney, useJourney } from '@/lib/journey'
 
 type SessionGuest = { name: string; caption: string }
+type Score = { rating: number | null; words: string[] }
 
 // Each guest has their own intro now, not a shared one
 const FEMALE_GUESTS: SessionGuest[] = [
@@ -57,15 +58,25 @@ const wavebarHeights = [
 
 export default function MeetingSessionPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [viewingAs, setViewingAs] = useState<'male' | 'female'>('female')
+  const { who } = useJourney()
+  const [demoAs, setViewingAs] = useState<'male' | 'female' | null>(null)
+  const viewingAs = demoAs ?? (who === 'man' ? 'male' : 'female')
   const guestGender = viewingAs === 'male' ? 'female' : 'male'
   const guests = guestGender === 'female' ? FEMALE_GUESTS : MALE_GUESTS
 
   const [guestIndex, setGuestIndex] = useState(0)
   const [elapsed, setElapsed] = useState(0)
-  const [rating, setRating] = useState<number | null>(null)
-  const [selectedTraits, setSelectedTraits] = useState<string[]>([])
-  const [complete, setComplete] = useState(false)
+  // One per person heard so far, so any score can be changed at the end
+  const [scores, setScores] = useState<Score[]>([])
+  const [stage, setStage] = useState<'listening' | 'review' | 'sent'>('listening')
+  const complete = stage !== 'listening'
+  const { rating, words } = scores[guestIndex] ?? { rating: null, words: [] }
+  const setScore = (changes: Partial<Score>, index = guestIndex) =>
+    setScores((all) => {
+      const next = [...all]
+      next[index] = { ...(all[index] ?? { rating: null, words: [] }), ...changes }
+      return next
+    })
 
   const currentGuest = guests[guestIndex]
   const introFinished = elapsed >= 60
@@ -82,14 +93,17 @@ export default function MeetingSessionPage() {
     return () => clearInterval(interval)
   }, [guestIndex, complete, introFinished])
 
-  const handleSaveAndNext = () => {
-    if (guestIndex + 1 >= guests.length) {
-      setComplete(true)
-    } else {
-      setGuestIndex((i) => i + 1)
-      setRating(null)
-      setSelectedTraits([])
-    }
+  const handleNext = () => {
+    if (guestIndex + 1 >= guests.length) setStage('review')
+    else setGuestIndex((i) => i + 1)
+    window.scrollTo(0, 0)
+  }
+
+  const handleSend = () => {
+    // Not connected yet. Each score becomes POST /api/events/:id/ratings.
+    updateJourney({ attended: true })
+    setStage('sent')
+    window.scrollTo(0, 0)
   }
 
   const formatTime = (seconds: number) => {
@@ -112,19 +126,47 @@ export default function MeetingSessionPage() {
           <Menu size={22} className="text-ink" />
         </button>
         <h1 className="text-lg font-bold text-ink">
-          {complete ? 'Session complete' : `Listening to ${currentGuest.name} (${guestIndex + 1} of ${guests.length})`}
+          {stage === 'listening' ? currentGuest.name : 'Your scores'}
         </h1>
+        {stage === 'listening' && (
+          <span className="ml-auto font-bold text-ink-muted">
+            {guestIndex + 1} of {guests.length}
+          </span>
+        )}
       </div>
 
-      <main className="mx-auto max-w-md px-6 py-8">
-        {complete ? (
-          <div className="mt-16 text-center">
-            <p className="text-lg font-bold text-ink">
-              Check your Matches section.
+      <main className="mx-auto max-w-md px-6 py-6">
+        {stage === 'review' ? (
+          <>
+            <h2 className="text-3xl font-bold leading-tight">Happy with these?</h2>
+            <p className="mt-2 text-ink-muted">
+              Change any score before you send. Nobody sees what you gave them.
             </p>
-            <p className="mt-2 text-sm text-ink-muted">
-              Others are still rating. Results will be out in less than an
-              hour.
+            <ul className="mt-5 flex flex-col gap-3">
+              {guests.map((guest, i) => (
+                <li key={guest.name} className="flex items-center gap-4 rounded-lg border-2 border-accent-mid bg-white p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-xl font-bold">{guest.name}</p>
+                    <p className="text-ink-muted">{scores[i]?.words.join(', ') || 'No words added'}</p>
+                  </div>
+                  <ScoreStepper
+                    name={guest.name}
+                    value={scores[i]?.rating ?? 1}
+                    onChange={(rating) => setScore({ rating }, i)}
+                  />
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={handleSend} className="btn-primary mt-7 w-full">
+              Send my scores
+            </button>
+          </>
+        ) : stage === 'sent' ? (
+          <div className="mt-16 text-center">
+            <h2 className="text-3xl font-bold text-ink">That&apos;s your evening done.</h2>
+            <p className="mt-2 text-ink-muted">
+              Others are still scoring. If you and someone chose each other,
+              you&apos;ll find them in Matches within the hour.
             </p>
             <Link href="/matches" className="btn-primary mt-6 inline-flex">
               Go to Matches
@@ -187,7 +229,7 @@ export default function MeetingSessionPage() {
 
             <div className="mt-6 rounded-lg bg-white p-4 shadow-soft">
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-                Auto-translated caption
+                What {guestGender === 'male' ? 'he' : 'she'} is saying
               </p>
               <div className="mt-2">
                 <CyclingCaption
@@ -198,15 +240,15 @@ export default function MeetingSessionPage() {
             </div>
 
             <div className="mt-8">
-              <h3 className="mb-3 font-semibold text-ink">
-                How much did you like {currentGuest.name}&apos;s personality?
+              <h3 className="mb-3 text-2xl font-bold leading-tight text-ink">
+                How much do you like {guestGender === 'male' ? 'his' : 'her'} personality?
               </h3>
               <div className="grid grid-cols-5 gap-2.5">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((num) => (
                   <button
                     key={num}
                     type="button"
-                    onClick={() => setRating(num)}
+                    onClick={() => setScore({ rating: num })}
                     aria-pressed={rating === num}
                     className={`flex h-12 items-center justify-center rounded-md text-lg font-bold transition-colors ${
                       rating === num
@@ -224,13 +266,13 @@ export default function MeetingSessionPage() {
               </div>
 
               <h3 className="mb-3 mt-6 font-semibold text-ink">
-                What came across?
+                Add a word or two, if you like
               </h3>
               <div>
                 <TraitPicker
-                  options={RATING_TRAITS}
-                  selected={selectedTraits}
-                  onChange={setSelectedTraits}
+                  options={RATING_WORDS}
+                  selected={words}
+                  onChange={(next) => setScore({ words: next })}
                 />
               </div>
             </div>
@@ -238,18 +280,47 @@ export default function MeetingSessionPage() {
             <button
               type="button"
               disabled={rating === null}
-              onClick={handleSaveAndNext}
+              onClick={handleNext}
               className="btn-primary mt-10 w-full disabled:cursor-not-allowed disabled:bg-accent-soft disabled:shadow-none"
             >
               {rating === null
                 ? 'Pick a score to continue'
                 : guestIndex + 1 === guests.length
-                  ? 'Save and finish'
-                  : 'Save and hear the next person'}
+                  ? 'See all my scores'
+                  : 'Next person'}
             </button>
+            <p className="mt-3 text-center text-ink-muted">
+              You can change your scores at the end.
+            </p>
           </>
         )}
       </main>
     </>
+  )
+}
+
+function ScoreStepper({
+  name,
+  value,
+  onChange,
+}: {
+  name: string
+  value: number
+  onChange: (value: number) => void
+}) {
+  const button =
+    'flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft disabled:opacity-40'
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      <button type="button" disabled={value <= 1} onClick={() => onChange(value - 1)} aria-label={`Lower ${name}'s score`} className={button}>
+        <Minus size={20} />
+      </button>
+      <span aria-live="polite" className="w-10 text-center font-display text-3xl font-bold tabular-nums">
+        {value}
+      </span>
+      <button type="button" disabled={value >= 10} onClick={() => onChange(value + 1)} aria-label={`Raise ${name}'s score`} className={button}>
+        <Plus size={20} />
+      </button>
+    </div>
   )
 }

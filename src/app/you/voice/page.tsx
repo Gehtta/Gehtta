@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Mic, Volume2 } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
+import { useJourney } from '@/lib/journey'
 
 const wavebarHeights = [
   40, 65, 30, 80, 50, 90, 45, 70, 35, 85, 55, 95, 40, 75, 30, 80, 50, 90, 45,
@@ -12,6 +13,8 @@ const wavebarHeights = [
 
 export default function VoiceManagePage() {
   const [playing, setPlaying] = useState(false)
+  const { voiceSeconds } = useJourney()
+  const length = `${Math.floor(voiceSeconds / 60)}:${String(voiceSeconds % 60).padStart(2, '0')}`
 
   return (
     <>
@@ -54,7 +57,7 @@ export default function VoiceManagePage() {
               ))}
             </div>
             <span className="shrink-0 text-sm font-medium text-ink">
-              0:38
+              {length}
             </span>
           </div>
           <p className="mt-3 text-sm text-ink-muted">

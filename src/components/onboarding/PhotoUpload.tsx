@@ -1,13 +1,14 @@
 'use client'
 
 import { useRef, useState, ChangeEvent } from 'react'
+import { useRouter } from 'next/navigation'
 import { Lock } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
-import SuccessModal from '@/components/onboarding/SuccessModal'
+import { updateJourney } from '@/lib/journey'
 
 export default function PhotoUpload() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
-  const [showSuccess, setShowSuccess] = useState(false)
+  const router = useRouter()
 
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const galleryInputRef = useRef<HTMLInputElement>(null)
@@ -46,12 +47,12 @@ export default function PhotoUpload() {
 
       <div className="mt-8 flex items-center gap-2 rounded-pill bg-accent-soft px-4 py-3 text-sm text-ink">
         <Lock size={16} className="shrink-0 text-accent-strong" />
-        Hidden until you both choose to reveal
+        Hidden until you both say yes
       </div>
 
-      <p className="mt-4 max-w-xs text-center text-sm text-ink-muted">
-        No one sees your face until a mutual reveal. You decide, every
-        time.
+      <p className="mt-4 max-w-xs text-center text-ink-muted">
+        We keep it safe on your profile. Nobody sees it until you say yes to
+        showing them, one person at a time.
       </p>
 
       <div className="mt-8 w-full">
@@ -62,33 +63,36 @@ export default function PhotoUpload() {
               onClick={() => cameraInputRef.current?.click()}
               className="btn-secondary flex-1"
             >
-              Take Photo
+              Take a photo
             </button>
             <button
               type="button"
               onClick={() => galleryInputRef.current?.click()}
               className="btn-primary flex-1"
             >
-              Upload Photo
+              Choose one
             </button>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3">
-            {/* No backend to actually save the photo to yet — this just
-                opens the success modal for now */}
+            {/* Not connected yet. This uploads to the profile-photos folder
+                through POST /api/users/me/uploads/presign. */}
             <button
               type="button"
-              onClick={() => setShowSuccess(true)}
+              onClick={() => {
+                updateJourney({ photo: true })
+                router.push('/matches')
+              }}
               className="btn-primary w-full"
             >
-              Finish Setup
+              Save my photo
             </button>
             <button
               type="button"
               onClick={handleRetake}
-              className="text-sm font-medium text-accent-strong"
+              className="p-3 font-bold text-accent-strong underline underline-offset-4"
             >
-              Retake photo
+              Use a different photo
             </button>
           </div>
         )}
@@ -113,7 +117,6 @@ export default function PhotoUpload() {
         onChange={handleFileChange}
       />
 
-      {showSuccess && <SuccessModal />}
     </div>
   )
 }

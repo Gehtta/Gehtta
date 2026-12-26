@@ -22,6 +22,9 @@ reveal"), copy `.env.example` to `.env.local` and set
 | `src/app` | One folder per screen |
 | `src/components/landing` | The landing page, one file per section |
 | `src/components/layout` | Landing menu, and the fixed menu on wide screens |
+| `src/lib/style.ts` | Survey scoring. The backend's `quiz.ts` holds the same thing |
+| `src/lib/journey.ts` | Where someone is, kept in the browser until accounts are connected |
+| `src/data/talk-topics.ts` | Things to talk about in a voice intro |
 | `src/components/ui` | Inputs, code boxes, logo |
 | `src/app/globals.css` | Colours, fonts, buttons |
 

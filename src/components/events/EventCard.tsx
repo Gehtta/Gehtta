@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import Logo from '@/components/ui/Logo'
+import { useJourney } from '@/lib/journey'
 
 const badgeColorClasses = {
   soft: 'bg-accent-soft',
@@ -33,14 +36,18 @@ export default function EventCard({
   badgeColor = 'soft',
   onAction,
 }: EventCardProps) {
+  const { who } = useJourney()
   const seatsText =
     detail ??
     (seatsLeftMale !== undefined && seatsLeftFemale !== undefined
-      ? `Places left: ${seatsLeftFemale} for women, ${seatsLeftMale} for men`
+      ? who === 'woman'
+        ? `${seatsLeftFemale} places left for women`
+        : `${seatsLeftMale} places left for men`
       : null)
 
   const actionClass =
-    actionLabel === 'Join' || actionLabel === 'Start'
+    actionLabel === 'Join' ||
+    actionLabel === 'Enter' || actionLabel === 'Start'
       ? 'shrink-0 rounded-pill bg-accent-primary px-5 py-3 text-sm font-semibold text-ink shadow-glow'
       : 'shrink-0 rounded-pill border border-accent-mid px-5 py-3 text-sm font-semibold text-ink hover:bg-accent-soft'
 

@@ -25,10 +25,8 @@ export default function GoldenTicketPage() {
   }
 
   const handleReject = () => {
-    if (confirm('Reject this invite? You can lose your place in this circle.')) {
-      localStorage.setItem('golden-ticket-status', 'declined')
-      router.push('/events')
-    }
+    localStorage.setItem('golden-ticket-status', 'declined')
+    router.push('/events')
   }
 
   return (
@@ -58,7 +56,7 @@ export default function GoldenTicketPage() {
         </div>
 
         <p className="mt-3 text-sm text-ink-muted">
-          Sat 7:30 PM · 4 seats left
+          Sat 7:30 PM · 4 places left
         </p>
       </div>
 
@@ -80,9 +78,9 @@ export default function GoldenTicketPage() {
       <button
         type="button"
         onClick={handleReject}
-        className="mt-3 text-sm font-medium text-red-500"
+        className="mt-3 p-3 font-bold text-ink underline underline-offset-4"
       >
-        Reject Invite
+        No, thank you
       </button>
     </main>
   )

@@ -1,225 +1,182 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Mic, Pause, Play, RotateCcw } from 'lucide-react'
+import { Mic, Pause, Play, RotateCcw, Square } from 'lucide-react'
+import { topicsFor } from '@/data/talk-topics'
+import { useJourney } from '@/lib/journey'
 
 const MAX_SECONDS = 60
+const MIN_SECONDS = 5
 
-// A fixed set of bar heights so the waveform has a consistent silhouette
-// rather than being random on every render.
 const BAR_HEIGHTS = [
   40, 65, 30, 80, 50, 90, 45, 70, 35, 85, 55, 95, 40, 75, 30, 80, 50, 90, 45,
   65, 35, 85, 55, 70,
 ]
 
-type Status = 'idle' | 'recording' | 'paused' | 'finished'
+const formatTime = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
-export default function VoiceRecorder() {
-  const [status, setStatus] = useState<Status>('idle')
+type Props = {
+  /** Runs when they choose to use this recording */
+  onUse: (seconds: number) => void
+}
+
+/** Record, listen back, then use it or go again. */
+export default function VoiceRecorder({ onUse }: Props) {
+  const topics = topicsFor(useJourney().topicSet)
+  const [topic, setTopic] = useState<string | null>(null)
+  const [status, setStatus] = useState<'idle' | 'recording' | 'done'>('idle')
   const [elapsed, setElapsed] = useState(0)
-  const [transcript, setTranscript] = useState('')
-  const [speechSupported, setSpeechSupported] = useState(false)
-  const [micError, setMicError] = useState<string | null>(null)
+  const [recordingUrl, setRecordingUrl] = useState<string | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  // Web Speech API isn't in TypeScript's standard DOM types, hence `any`
-  const recognitionRef = useRef<any>(null)
-  const finalTranscriptRef = useRef('')
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
+
+  const stop = () => {
+    const recorder = recorderRef.current
+    if (recorder && recorder.state !== 'inactive') recorder.stop()
+  }
+
+  // Let go of the microphone if they leave halfway
+  useEffect(
+    () => () => {
+      const recorder = recorderRef.current
+      if (!recorder) return
+      recorder.onstop = null
+      if (recorder.state !== 'inactive') recorder.stop()
+      recorder.stream.getTracks().forEach((track) => track.stop())
+    },
+    []
+  )
 
   useEffect(() => {
-    const SpeechRecognitionImpl =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-    setSpeechSupported(Boolean(SpeechRecognitionImpl))
+    if (!recordingUrl) return
+    return () => URL.revokeObjectURL(recordingUrl)
+  }, [recordingUrl])
 
-    // Stop the mic/timer if the user navigates away mid-recording
-    return () => stopEverything()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60)
-    const s = seconds % 60
-    return `${m}:${s.toString().padStart(2, '0')}`
-  }
-
-  const startTimer = () => {
-    timerRef.current = setInterval(() => {
-      setElapsed((prev) => {
-        if (prev + 1 >= MAX_SECONDS) {
-          finishRecording()
-          return MAX_SECONDS
-        }
-        return prev + 1
-      })
-    }, 1000)
-  }
-
-  const stopTimer = () => {
-    if (timerRef.current) clearInterval(timerRef.current)
-    timerRef.current = null
-  }
-
-  const startSpeechRecognition = () => {
-    const SpeechRecognitionImpl =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-    if (!SpeechRecognitionImpl) return
-
-    const recognition = new SpeechRecognitionImpl()
-    recognition.continuous = true
-    recognition.interimResults = true
-    recognition.lang = 'en-US'
-
-    // Accumulates onto finalTranscriptRef so pausing/resuming (which
-    // restarts recognition under the hood) doesn't lose earlier text
-    recognition.onresult = (event: any) => {
-      let interim = ''
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const text = event.results[i][0].transcript
-        if (event.results[i].isFinal) {
-          finalTranscriptRef.current += text + ' '
-        } else {
-          interim += text
-        }
-      }
-      setTranscript((finalTranscriptRef.current + interim).trim())
+  useEffect(() => {
+    if (status !== 'recording') return
+    if (elapsed >= MAX_SECONDS) {
+      stop()
+      return
     }
+    const timer = setTimeout(() => setElapsed((seconds) => seconds + 1), 1000)
+    return () => clearTimeout(timer)
+  }, [status, elapsed])
 
-    recognition.onerror = () => {
-      // Fails silently — recording itself still works without transcription
-    }
-
-    recognitionRef.current = recognition
-    recognition.start()
-  }
-
-  const handleStart = async () => {
-    setMicError(null)
+  const start = async () => {
+    setError(null)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      streamRef.current = stream
       const recorder = new MediaRecorder(stream)
-      mediaRecorderRef.current = recorder
+      const pieces: Blob[] = []
+      recorder.ondataavailable = (e) => pieces.push(e.data)
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop())
+        setRecordingUrl(URL.createObjectURL(new Blob(pieces, { type: recorder.mimeType })))
+        setStatus('done')
+      }
+      recorderRef.current = recorder
       recorder.start()
-
-      startTimer()
-      if (speechSupported) startSpeechRecognition()
+      setElapsed(0)
       setStatus('recording')
     } catch {
-      setMicError(
-        'Could not access your microphone. Check your browser permissions and try again.'
-      )
+      setError("We can't hear you yet. Allow the microphone for this site in your browser, then tap again.")
     }
   }
 
-  const handlePauseResume = () => {
-    const recorder = mediaRecorderRef.current
-    if (!recorder) return
-
-    if (status === 'recording') {
-      recorder.pause()
-      stopTimer()
-      recognitionRef.current?.stop()
-      setStatus('paused')
-    } else if (status === 'paused') {
-      recorder.resume()
-      startTimer()
-      if (speechSupported) startSpeechRecognition()
-      setStatus('recording')
-    }
-  }
-
-  const stopEverything = () => {
-    stopTimer()
-    recognitionRef.current?.stop()
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop()
-    }
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-  }
-
-  const finishRecording = () => {
-    stopEverything()
-    setStatus('finished')
-  }
-
-  const handleRestart = () => {
-    stopEverything()
-    finalTranscriptRef.current = ''
+  const again = () => {
+    audioRef.current?.pause()
+    setRecordingUrl(null)
     setElapsed(0)
-    setTranscript('')
     setStatus('idle')
-    handleStart()
   }
 
-  const isRecording = status === 'recording'
+  const tooShort = status === 'done' && elapsed < MIN_SECONDS
+  const message = {
+    idle: '15 seconds is enough, 60 is the most',
+    recording: `${formatTime(elapsed)}. Tap to stop`,
+    done: tooShort ? 'That was very short. Give it another go.' : `${formatTime(elapsed)} recorded`,
+  }[status]
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="flex h-16 items-center justify-center gap-1">
+    <div>
+      <div role="group" aria-label="Things to talk about" className="flex flex-col gap-2.5">
+        {topics.map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setTopic(option)}
+            aria-pressed={topic === option}
+            className={`min-h-13 rounded-md border-2 px-5 py-2.5 text-left transition-colors ${
+              topic === option ? 'border-accent-strong bg-accent-soft' : 'border-accent-mid bg-white'
+            }`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+
+      <div aria-hidden="true" className="mt-7 flex h-11 items-center justify-center gap-1">
         {BAR_HEIGHTS.map((height, i) => (
           <span
             key={i}
             className={`w-1 rounded-full bg-accent-primary ${
-              isRecording ? 'animate-wave-bar' : ''
+              status === 'recording' || playing ? 'animate-wave-bar' : ''
             }`}
             style={{ height: `${height}%`, animationDelay: `${i * 0.05}s` }}
           />
         ))}
       </div>
 
-      <p className="mt-3 text-sm font-medium text-ink-muted">
-        {formatTime(elapsed)} / {formatTime(MAX_SECONDS)}
-      </p>
+      <p className="mt-3 text-center font-bold">{message}</p>
+      {error && (
+        <p role="alert" className="mt-3 text-center text-red-700">
+          {error}
+        </p>
+      )}
 
-      {micError && <p className="mt-3 text-sm text-red-500">{micError}</p>}
-
-      <div className="mt-6 flex items-center justify-center gap-6">
-        {status !== 'idle' && (
-          <button
-            type="button"
-            onClick={handleRestart}
-            aria-label="Restart recording"
-            className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-accent-mid bg-white text-ink transition-colors hover:bg-accent-soft"
-          >
-            <RotateCcw size={22} />
-          </button>
-        )}
-
+      {status !== 'done' ? (
         <button
           type="button"
-          onClick={status === 'idle' ? handleStart : handlePauseResume}
-          disabled={status === 'finished'}
-          aria-label={
-            status === 'recording'
-              ? 'Pause recording'
-              : status === 'paused'
-                ? 'Resume recording'
-                : 'Start recording'
-          }
-          className={`flex h-24 w-24 items-center justify-center rounded-full bg-accent-primary text-ink shadow-glow transition-transform disabled:opacity-50 ${
+          onClick={status === 'idle' ? start : stop}
+          aria-label={status === 'idle' ? 'Start recording' : 'Stop recording'}
+          className={`mx-auto mt-5 flex h-26 w-26 items-center justify-center rounded-full bg-accent-primary ${
             status === 'idle' ? 'animate-pulse-record' : ''
           }`}
         >
-          {status === 'idle' && <Mic size={32} />}
-          {status === 'recording' && <Pause size={32} />}
-          {(status === 'paused' || status === 'finished') && <Play size={32} />}
+          {status === 'idle' ? <Mic size={42} /> : <Square size={36} fill="currentColor" />}
         </button>
-      </div>
-
-      <div className="mt-8 w-full rounded-lg bg-accent-soft/60 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Auto-translated caption
-        </p>
-        <p className="mt-2 text-sm italic text-ink">
-          {transcript
-            ? `"${transcript}"`
-            : speechSupported
-              ? 'Start recording to see your live transcript appear here...'
-              : "Live transcription isn't supported in this browser. Try Chrome or Edge. Recording itself still works fine."}
-        </p>
-      </div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-3">
+          <audio
+            ref={audioRef}
+            src={recordingUrl ?? undefined}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => (playing ? audioRef.current?.pause() : audioRef.current?.play())}
+              className="btn-secondary"
+            >
+              {playing ? <Pause size={20} /> : <Play size={20} />} {playing ? 'Pause' : 'Listen'}
+            </button>
+            <button type="button" onClick={again} className="btn-secondary">
+              <RotateCcw size={20} /> Again
+            </button>
+          </div>
+          {!tooShort && (
+            <button type="button" onClick={() => onUse(elapsed)} className="btn-primary w-full">
+              Use this one
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

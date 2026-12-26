@@ -52,10 +52,10 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill px-8 py-3 font-display font-semibold transition-all duration-200 bg-accent-primary text-ink shadow-glow hover:shadow-[0_0_32px_rgba(197,186,255,0.75)] hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 min-h-13 rounded-pill px-7 py-3 font-display text-lg font-semibold transition-all duration-200 bg-accent-primary text-ink shadow-glow hover:shadow-[0_0_32px_rgba(197,186,255,0.75)] hover:-translate-y-0.5;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-pill px-8 py-3 font-display font-semibold transition-all duration-200 bg-transparent border border-accent-mid text-ink hover:bg-accent-soft;
+    @apply inline-flex items-center justify-center gap-2 min-h-13 rounded-pill px-7 py-3 font-display text-lg font-semibold transition-all duration-200 bg-transparent border border-accent-mid text-ink hover:bg-accent-soft;
   }
   .card-glass {
     @apply bg-white/55 border border-white/60 rounded-lg backdrop-blur-md shadow-soft p-6;

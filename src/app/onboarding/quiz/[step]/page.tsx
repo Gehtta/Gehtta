@@ -3,8 +3,6 @@ import AuthHeader from '@/components/auth/AuthHeader'
 import QuizOptions from '@/components/onboarding/QuizOptions'
 import { quizQuestions } from '@/data/quiz-questions'
 
-// Next.js 15+/16 passes route params as a Promise you have to await —
-// that's why this function is async.
 export default async function QuizStepPage({
   params,
 }: {
@@ -13,51 +11,37 @@ export default async function QuizStepPage({
   const { step } = await params
   const stepNumber = Number(step)
   const total = quizQuestions.length
-  const questionData = quizQuestions[stepNumber - 1]
+  const question = quizQuestions[stepNumber - 1]
 
-  // Bad or out-of-range step number (e.g. /onboarding/quiz/99) shows
-  // Next.js's built-in 404 page instead of crashing.
-  if (!Number.isInteger(stepNumber) || !questionData) {
-    notFound()
-  }
-
-  const percent = Math.round((stepNumber / total) * 100)
-  const isLast = stepNumber === total
-
-  // Next question after 10 isn't built yet (ID verification screen) —
-  // this will 404 until that design comes in, which is expected for now.
-  const nextHref = isLast
-    ? '/onboarding/quiz/complete'
-    : `/onboarding/quiz/${stepNumber + 1}`
-
-  const buttonLabel = isLast ? 'See my compatibility style' : 'Continue'
+  if (!Number.isInteger(stepNumber) || !question) notFound()
 
   return (
     <>
-      <AuthHeader title="Values & compatibility" step={1} />
+      <AuthHeader
+        title="Your style"
+        step={2}
+        backHref={stepNumber === 1 ? '/onboarding' : `/onboarding/quiz/${stepNumber - 1}`}
+      />
 
-      <main className="mx-auto max-w-md px-6 py-8">
-        <div className="flex items-center justify-between text-sm text-ink-muted">
-          <span>
-            Question {stepNumber} of {total}
-          </span>
-          <span>{percent}% complete</span>
-        </div>
-        <div className="mt-2 h-1.5 w-full rounded-pill bg-accent-mid/40">
+      <main className="mx-auto max-w-md px-6 py-6">
+        <p className="font-bold text-ink-muted">
+          Question {stepNumber} of {total}
+        </p>
+        <div aria-hidden="true" className="mt-2 h-2 rounded-pill bg-accent-mid/50">
           <div
-            className="h-1.5 rounded-pill bg-accent-primary transition-all"
-            style={{ width: `${percent}%` }}
+            className="h-2 rounded-pill bg-accent-strong"
+            style={{ width: `${(stepNumber / total) * 100}%` }}
           />
         </div>
 
-        <h2 className="mt-6 text-2xl font-bold leading-snug text-ink">
-          {questionData.question}
+        <h2 className="mt-6 text-3xl font-bold leading-tight text-ink">
+          {question.question}
         </h2>
 
         <QuizOptions
-          options={questionData.options}
-          nextHref={nextHref}
-          buttonLabel={buttonLabel}
+          index={stepNumber - 1}
+          options={question.options}
+          nextHref={stepNumber === total ? '/onboarding/quiz/complete' : `/onboarding/quiz/${stepNumber + 1}`}
         />
       </main>
     </>

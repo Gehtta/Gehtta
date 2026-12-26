@@ -47,14 +47,14 @@ export default function ReplacePhotoPage() {
             onClick={() => cameraInputRef.current?.click()}
             className="btn-secondary flex-1"
           >
-            Take Photo
+            Take a photo
           </button>
           <button
             type="button"
             onClick={() => galleryInputRef.current?.click()}
             className="btn-primary flex-1"
           >
-            Upload Photo
+            Choose one
           </button>
         </div>
 

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Menu, Clock } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import Sidebar from '@/components/home/Sidebar'
 import WaitingRoomCountdown from '@/components/events/WaitingRoomCountdown'
@@ -19,8 +19,10 @@ const guests: Array<'female' | 'male'> = [
 export default function WaitingRoomPage() {
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [canStart, setCanStart] = useState(false)
   const [targetTime] = useState(() => Date.now() + 2 * 60 * 1000 + 14 * 1000)
+
+  // The same function every time, so the countdown doesn't restart
+  const start = useCallback(() => router.push('/events/session'), [router])
 
   return (
     <>
@@ -39,23 +41,9 @@ export default function WaitingRoomPage() {
       </div>
 
       <main className="mx-auto max-w-md px-6 py-8 text-center">
-        <span className="mx-auto inline-flex items-center gap-2 rounded-pill bg-accent-soft px-4 py-2 text-sm font-semibold text-ink">
-          <Clock size={16} className="text-accent-strong" />
-          {canStart ? (
-            'Starting now'
-          ) : (
-            <>
-              Starts in{' '}
-              <WaitingRoomCountdown
-                targetTime={targetTime}
-                onComplete={() => setCanStart(true)}
-              />
-            </>
-          )}
-        </span>
-
-        <p className="mt-4 text-sm text-ink-muted">
-          {guests.length} guests · everyone masked until you choose
+        <p className="text-lg text-ink-muted">Starts in</p>
+        <p className="font-display text-8xl font-bold leading-none tabular-nums text-ink">
+          <WaitingRoomCountdown targetTime={targetTime} onComplete={start} />
         </p>
 
         <div className="mt-6 grid grid-cols-3 gap-x-4 gap-y-6">
@@ -68,22 +56,17 @@ export default function WaitingRoomPage() {
               >
                 <Logo variant="icon" height={30} bare />
               </span>
-              <span className="text-sm text-ink-muted">Guest {i + 1}</span>
+              <span className="text-sm text-ink-muted">{i === 0 ? 'You' : `Guest ${i + 1}`}</span>
             </div>
           ))}
         </div>
 
-        <button
-          type="button"
-          disabled={!canStart}
-          onClick={() => router.push('/events/session')}
-          className="btn-primary mt-10 w-full disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Start meeting people
-        </button>
-        <p className="mt-3 text-sm text-ink-muted">
-          You&apos;ll listen first, then rate on personality.
-        </p>
+        <div className="mt-10 rounded-lg bg-accent-soft p-5">
+          <p className="font-display text-xl font-bold">It starts by itself</p>
+          <p className="mt-1 text-ink-muted">
+            Stay on this page. You listen first, then score.
+          </p>
+        </div>
       </main>
     </>
   )

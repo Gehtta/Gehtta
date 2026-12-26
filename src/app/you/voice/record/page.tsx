@@ -1,26 +1,27 @@
-import Link from 'next/link'
+'use client'
+
+import { useRouter } from 'next/navigation'
 import AuthHeader from '@/components/auth/AuthHeader'
 import VoiceRecorder from '@/components/onboarding/VoiceRecorder'
+import { updateJourney } from '@/lib/journey'
 
 export default function ReRecordVoicePage() {
+  const router = useRouter()
+
   return (
     <>
       <AuthHeader title="Record a new intro" backHref="/you/voice" />
 
-      <main className="mx-auto max-w-md px-6 py-8 text-center">
-        <p className="text-sm text-ink-muted">
-          Same 60-second format as before. Talk about what makes you,
-          you.
+      <main className="mx-auto max-w-md px-6 py-6">
+        <p className="mb-5 text-ink-muted">
+          Your old one stays until you choose to use the new one.
         </p>
-
-        <div className="mt-8">
-          <VoiceRecorder />
-        </div>
-
-        {/* No backend to persist the new recording to yet */}
-        <Link href="/you/voice" className="btn-primary mt-10 w-full">
-          Save intro
-        </Link>
+        <VoiceRecorder
+          onUse={(seconds) => {
+            updateJourney({ voiceSeconds: seconds })
+            router.push('/you/voice')
+          }}
+        />
       </main>
     </>
   )

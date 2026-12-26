@@ -1,71 +1,62 @@
-import Link from 'next/link'
-import { Heart, Calendar, Wallet, Users, MessageCircle } from 'lucide-react'
-import AuthHeader from '@/components/auth/AuthHeader'
+'use client'
 
-// Example data standing in for a real notifications feed, which needs a
-// backend to generate these events as they actually happen
-const notifications = [
-  {
-    id: '1',
-    icon: Heart,
-    title: 'Your match wants to reveal. Respond within 24h',
-    time: '2h ago',
-    href: '/matches',
-  },
-  {
-    id: '2',
-    icon: Calendar,
-    title: 'Confirm your call time with Zainab',
-    time: '5h ago',
-    href: '/matches/schedule/review',
-  },
-  {
-    id: '3',
-    icon: Wallet,
-    title: 'Your wallet top-up was successful (+₦5,000)',
-    time: '1d ago',
-    href: '/you/wallet',
-  },
-  {
-    id: '4',
-    icon: Users,
-    title: '3 spots left in Gehtta Classic tonight',
-    time: '1d ago',
-    href: '/events',
-  },
-  {
-    id: '5',
-    icon: MessageCircle,
-    title: 'New reply on your Circle post',
-    time: '2d ago',
-    href: '/circle',
-  },
-]
+import Link from 'next/link'
+import { Calendar, Heart, MessageCircle, Phone, Wallet } from 'lucide-react'
+import AuthHeader from '@/components/auth/AuthHeader'
+import { people } from '@/data/people'
+import { useJourney, useReady } from '@/lib/journey'
 
 export default function NotificationsPage() {
+  const ready = useReady()
+  const { attended, who } = useJourney()
+  const them = people[who]
+
+  // Example news until real notifications come from the backend
+  const news = [
+    { icon: Phone, title: `${them.suggested.name} sent you times for a call`, time: '2 hours ago', href: '/matches' },
+    { icon: Heart, title: `You and ${them.chosen.name} chose each other`, time: '5 hours ago', href: '/matches' },
+    { icon: Wallet, title: 'Your wallet was topped up with ₦5,000', time: 'Yesterday', href: '/you/wallet' },
+    { icon: Calendar, title: 'A few places are left in Gehtta Classic', time: 'Yesterday', href: '/events' },
+    { icon: MessageCircle, title: 'Someone replied to your Circle post', time: '2 days ago', href: '/circle' },
+  ]
+
   return (
     <>
       <AuthHeader title="Notifications" backHref="/home" />
 
-      <main className="mx-auto max-w-md px-6 py-8">
-        <div className="flex flex-col gap-3">
-          {notifications.map((n) => (
-            <Link
-              key={n.id}
-              href={n.href}
-              className="flex items-center gap-3 rounded-lg border border-accent-mid bg-white p-4"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft">
-                <n.icon size={18} className="text-accent-strong" />
-              </span>
-              <div className="flex-1">
-                <p className="text-sm text-ink">{n.title}</p>
-                <p className="mt-0.5 text-xs text-ink-muted">{n.time}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </main>
+      {ready && (
+        <main className="mx-auto max-w-md px-6 py-6">
+          {attended ? (
+            <div className="flex flex-col gap-3">
+              {news.map(({ icon: Icon, title, time, href }) => (
+                <Link
+                  key={title}
+                  href={href}
+                  className="flex items-center gap-3 rounded-lg border-2 border-accent-mid bg-white p-4 hover:border-accent-strong"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft">
+                    <Icon size={20} className="text-accent-strong" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block">{title}</span>
+                    <span className="block text-[15px] text-ink-muted">{time}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="pt-10 text-center">
+              <h2 className="text-2xl font-bold">Nothing yet.</h2>
+              <p className="mt-2 text-ink-muted">
+                After your first evening, matches and call times show up here.
+              </p>
+              <Link href="/events" className="btn-primary mt-6">
+                See the events
+              </Link>
+            </div>
+          )}
+        </main>
+      )}
     </>
   )
 }

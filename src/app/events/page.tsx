@@ -7,6 +7,7 @@ import { Menu } from 'lucide-react'
 import Sidebar from '@/components/home/Sidebar'
 import EventCard from '@/components/events/EventCard'
 import { eventListings } from '@/data/events'
+import { continueJoining, useJourney } from '@/lib/journey'
 import DemoTools from '@/components/dev/DemoTools'
 
 type GoldenTicketStatus = 'pending' | 'accepted' | 'declined'
@@ -29,7 +30,9 @@ export default function EventsPage() {
     }
   }, [])
 
-  const handleJoinClick = () => {
+  const { places, city } = useJourney()
+
+  const enter = () => {
     router.push(eventStartedDemo ? '/events/session' : '/events/waiting-room')
   }
 
@@ -46,7 +49,7 @@ export default function EventsPage() {
         >
           <Menu size={22} className="text-ink" />
         </button>
-        <h1 className="text-lg font-bold text-ink">Events · Lagos</h1>
+        <h1 className="text-lg font-bold text-ink">Events in {city}</h1>
       </div>
 
       <main className="mx-auto max-w-md px-6 pb-12 lg:max-w-6xl">
@@ -96,19 +99,21 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <p className="mt-4 text-sm text-ink-muted">
-          Every request is reviewed against the event requirements before a
-          place is confirmed.
-        </p>
-
         <div className="mt-6 grid gap-3 lg:grid-cols-2 lg:gap-4">
           {eventListings.map((event) =>
-            event.actionLabel === 'Join' ? (
+            places.includes(event.id) ? (
               <EventCard
                 key={event.id}
                 {...event}
-                actionLabel={eventStartedDemo ? 'Start' : 'Join'}
-                onAction={handleJoinClick}
+                detail="You have a place"
+                actionLabel={eventStartedDemo ? 'Start' : 'Enter'}
+                onAction={enter}
+              />
+            ) : event.actionLabel === 'Join' ? (
+              <EventCard
+                key={event.id}
+                {...event}
+                onAction={() => router.push(continueJoining(event.id, event.price > 0))}
               />
             ) : (
               <EventCard key={event.id} {...event} />
@@ -120,17 +125,17 @@ export default function EventsPage() {
               id="golden-ticket"
               name="Golden Ticket"
               subtitle="Gehtta invites you ❤️"
-              detail="Tue 5:00 PM · limited time to accept"
+              detail="Saturday, 7:30 PM. Limited time to accept"
               actionLabel={
                 goldenTicketStatus === 'accepted'
                   ? eventStartedDemo
                     ? 'Start'
-                    : 'Join'
+                    : 'Enter'
                   : 'View'
               }
               badgeColor="primary"
               onAction={
-                goldenTicketStatus === 'accepted' ? handleJoinClick : undefined
+                goldenTicketStatus === 'accepted' ? enter : undefined
               }
             />
           )}

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { X, Home, Calendar, Heart, Users, User } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
+import { useJourney } from '@/lib/journey'
 
 const navItems = [
   { label: 'Home', href: '/home', icon: Home },
@@ -21,6 +22,7 @@ type Props = {
 /** Shared by the slide-out menu on phones and the fixed one on wide screens. */
 export function SidebarContent({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname()
+  const { secretName, city } = useJourney()
 
   return (
     <>
@@ -41,8 +43,8 @@ export function SidebarContent({ onClose }: { onClose?: () => void }) {
       <div className="mt-6 flex items-center gap-3 rounded-lg bg-accent-soft/60 p-3">
         <Logo variant="icon" height={36} />
         <div>
-          <p className="font-semibold text-ink">&ldquo;Lila&rdquo;</p>
-          <p className="text-xs text-ink-muted">Anonymous · Lagos</p>
+          <p className="font-semibold text-ink">&ldquo;{secretName}&rdquo;</p>
+          <p className="text-xs text-ink-muted">Anonymous · {city}</p>
         </div>
       </div>
 

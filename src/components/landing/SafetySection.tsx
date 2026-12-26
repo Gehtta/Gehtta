@@ -25,8 +25,9 @@ export default function SafetySection() {
         </dl>
         <p className="mt-12 max-w-3xl border-t border-white/20 pt-7 text-[17px]">
           Everyone on Gehtta is 18 or over and checks in with their NIN slip
-          before their first event. We compare it with their name and
-          don&apos;t keep the slip.
+          before their first event. It&apos;s only for
+          verification. We don&apos;t show anyone your full name or anything
+          from your NIN, and the slip isn&apos;t kept.
         </p>
       </div>
     </section>

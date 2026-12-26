@@ -1,68 +1,81 @@
+'use client'
+
+import { FormEvent, useState } from 'react'
 import Link from 'next/link'
-import { Mail, ShieldCheck } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Mail } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
+import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
 import PasswordInput from '@/components/ui/PasswordInput'
+import { startJourney } from '@/lib/journey'
 
 export default function SignUpPage() {
+  const router = useRouter()
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = new FormData(e.currentTarget)
+    const email = String(form.get('email')).trim()
+    const found = {
+      email: /^\S+@\S+\.\S+$/.test(email) ? undefined : 'Check your email address. It should look like amara@example.com.',
+      password: String(form.get('password')).length >= 8 ? undefined : 'Use at least 8 characters.',
+    }
+    setErrors(found)
+    if (found.email || found.password) return
+
+    // Not connected yet. This becomes POST /api/auth/signup.
+    startJourney({ email })
+    router.push('/signup/verify')
+  }
+
   return (
     <>
       <AuthHeader title="Create your account" />
 
       <main className="mx-auto max-w-md px-6 py-8">
-        <h2 className="text-2xl font-bold leading-snug text-ink">
+        <h2 className="text-3xl font-bold leading-tight text-ink">
           Meet people at your own pace.
         </h2>
-        <p className="mt-3 text-ink-muted">
-          Start with personality and voice. Your contact details and face
-          are always kept private.
+        <p className="mt-2 text-ink-muted">
+          Your face and contact details stay private.
         </p>
 
-        {/* Using a plain div, not a <form>, since there's no submit
-            handler yet — real form + validation comes with the backend
-            phase. A <form> without a working onSubmit can cause an
-            unexpected page reload if someone hits Enter. */}
-        <div className="mt-8 flex flex-col gap-6">
-          <div>
-            <label htmlFor="email-or-phone" className="mb-2 block text-sm font-medium text-ink">
-              Email or phone
-            </label>
-            <Input id="email-or-phone" icon={Mail} type="text" placeholder="amara@example.com" />
-          </div>
-
-          <div>
-            <label htmlFor="create-a-password" className="mb-2 block text-sm font-medium text-ink">
-              Create a password
-            </label>
-            <PasswordInput id="create-a-password" placeholder="At least 8 characters" />
-          </div>
-
-          <div className="flex items-start gap-3 rounded-md bg-accent-soft p-4">
-            <ShieldCheck
-              size={18}
-              className="mt-0.5 shrink-0 text-accent-strong"
+        <form onSubmit={handleSubmit} onChange={() => setErrors({})} noValidate className="mt-7 flex flex-col gap-5">
+          <Field id="email" label="Email" error={errors.email}>
+            <Input
+              id="email"
+              name="email"
+              icon={Mail}
+              type="email"
+              autoComplete="email"
+              placeholder="amara@example.com"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'email-note' : undefined}
             />
-            <p className="text-sm text-ink">
-              We use your account information to keep Circles safe. We
-              never show it to other members.
-            </p>
-          </div>
+          </Field>
 
-          <p className="text-center text-sm text-ink-muted">
-            Already a member?{' '}
-            <Link href="/signin" className="font-semibold text-ink">
-              Sign in instead
-            </Link>
-          </p>
+          <Field id="password" label="Create a password" hint="At least 8 characters" error={errors.password}>
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby="password-note"
+            />
+          </Field>
 
-          <Link href="/signup/verify" className="btn-primary w-full">
-            Continue securely
+          <button type="submit" className="btn-primary mt-1 w-full">
+            Continue
+          </button>
+        </form>
+
+        <p className="mt-6 text-center">
+          Already a member?{' '}
+          <Link href="/signin" className="py-2 font-bold underline underline-offset-4">
+            Sign in
           </Link>
-        </div>
-
-        <p className="mt-6 text-center text-xs text-ink-muted">
-          By continuing, you agree to the Community Guidelines and Privacy
-          Notice.
         </p>
       </main>
     </>

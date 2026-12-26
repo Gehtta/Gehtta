@@ -3,12 +3,16 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Camera, CheckCircle2 } from 'lucide-react'
+import Field from '@/components/ui/Field'
 import Input from '@/components/ui/Input'
+import { findEvent } from '@/data/events'
+import { continueJoining, getJourney, updateJourney } from '@/lib/journey'
 
 const MAX_FILE_MB = 8
 
 export default function VerificationForm() {
   const router = useRouter()
+  const [realName, setRealName] = useState('')
   const [nin, setNin] = useState('')
   const [slip, setSlip] = useState<File | null>(null)
   const [agreed, setAgreed] = useState(false)
@@ -31,22 +35,36 @@ export default function VerificationForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (realName.trim().split(/\s+/).length < 2) {
+      return setError('Type your first name and surname, as they are on the slip.')
+    }
     if (nin.length !== 11) return setError('Your NIN has 11 digits.')
     if (!slip) return setError('Add a photo of your NIN slip.')
     if (!agreed) return setError('Please agree to the check to continue.')
 
-    // Sign-up isn't connected to the backend yet, so there is no account to
-    // verify. Once it is, this sends { nin, slipPhoto, consent } to
-    // POST /api/users/me/id-verification and shows its answer.
-    router.push('/onboarding/voice-intro')
+    // Not connected yet, so nothing here leaves the phone. Once it is, this
+    // saves the real name with PATCH /api/users/me, then sends { nin,
+    // slipPhoto, consent } to POST /api/users/me/id-verification and shows
+    // its answer.
+    updateJourney({ nin: true })
+    const { joining } = getJourney()
+    router.push(continueJoining(joining, Boolean(findEvent(joining)?.price)))
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-5">
-      <div>
-        <label htmlFor="nin" className="mb-2 block text-sm font-medium text-ink">
-          Your NIN
-        </label>
+      <Field id="real-name" label="Your name on the slip" hint="First name and surname. Only used for this check.">
+        <Input
+          id="real-name"
+          autoComplete="name"
+          placeholder="Amara Okonkwo"
+          aria-describedby="real-name-note"
+          value={realName}
+          onChange={(e) => setRealName(e.target.value)}
+        />
+      </Field>
+
+      <Field id="nin" label="Your NIN">
         <Input
           id="nin"
           inputMode="numeric"
@@ -55,10 +73,10 @@ export default function VerificationForm() {
           value={nin}
           onChange={(e) => setNin(e.target.value.replace(/\D/g, '').slice(0, 11))}
         />
-      </div>
+      </Field>
 
       <div>
-        <p className="mb-2 text-sm font-medium text-ink">Photo of your NIN slip</p>
+        <p className="mb-2 font-semibold text-ink">Photo of your NIN slip</p>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -86,21 +104,22 @@ export default function VerificationForm() {
         />
       </div>
 
-      <label className="flex items-start gap-3 text-sm text-ink">
+      <label className="flex items-start gap-3 text-ink">
         <input
           type="checkbox"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0"
+          className="mt-0.5 h-6 w-6 shrink-0 accent-accent-strong"
         />
         <span>
-          I agree that Gehtta may read this slip once to check my name, date of
-          birth and NIN. The photo and the number are not saved.
+          I agree that Gehtta can read this slip to check my name, date of
+          birth and NIN, and keep a record that I passed. The slip photo and
+          the number itself aren&apos;t kept.
         </span>
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="font-semibold text-red-700">
           {error}
         </p>
       )}

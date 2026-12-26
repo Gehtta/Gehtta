@@ -1,13 +1,13 @@
 import Link from 'next/link'
 import { ArrowLeft, Menu } from 'lucide-react'
 
-const SETUP_STEPS = 5
+const SETUP_STEPS = 2
 
 type AuthHeaderProps = {
   title: string
   /** Renders a back arrow that links here, e.g. backHref="/events" */
   backHref?: string
-  /** Which part of setting up this is, out of 5. Shows real progress. */
+  /** Which part of setting up this is, out of 2. Shows real progress. */
   step?: number
   /** Renders a hamburger button that calls this, typically to open Sidebar */
   onMenuClick?: () => void
@@ -40,11 +40,11 @@ export default function AuthHeader({
           <p className="text-sm font-semibold text-ink-muted">
             Step {step} of {SETUP_STEPS}
           </p>
-          <div aria-hidden="true" className="mt-1.5 flex gap-1">
+          <div aria-hidden="true" className="mt-1.5 flex justify-end gap-1">
             {Array.from({ length: SETUP_STEPS }, (_, i) => (
               <span
                 key={i}
-                className={`h-1.5 w-4 rounded-pill ${i < step ? 'bg-accent-strong' : 'bg-accent-mid'}`}
+                className={`h-1.5 w-7 rounded-pill ${i < step ? 'bg-accent-strong' : 'bg-accent-mid'}`}
               />
             ))}
           </div>

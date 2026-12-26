@@ -1,41 +1,32 @@
-import Link from 'next/link'
+'use client'
+
+import { useRouter } from 'next/navigation'
 import AuthHeader from '@/components/auth/AuthHeader'
 import VoiceRecorder from '@/components/onboarding/VoiceRecorder'
+import { findEvent } from '@/data/events'
+import { continueJoining, getJourney, updateJourney } from '@/lib/journey'
 
 export default function VoiceIntroPage() {
+  const router = useRouter()
+
+  const handleUse = (seconds: number) => {
+    updateJourney({ voiceSeconds: seconds })
+    const { joining } = getJourney()
+    router.push(continueJoining(joining, Boolean(findEvent(joining)?.price)))
+  }
+
   return (
     <>
-      <AuthHeader title="Record your intro" step={4} />
+      <AuthHeader title="Record your voice" backHref="/events/ready" />
 
-      <main className="mx-auto flex max-w-md flex-col px-6 py-8">
-        <div className="text-center">
-          <h2 className="text-xl font-bold leading-snug text-ink">
-            You have 60 seconds to introduce yourself. No need to
-            overthink it.
-          </h2>
-          <p className="mt-3 text-ink-muted">
-            Talk about what makes you laugh, what you&apos;re passionate
-            about, or what a great Sunday looks like to you. This is the
-            first thing your matches will hear, so let your personality
-            lead.
-          </p>
-          <p className="mt-3 text-sm font-medium text-accent-strong">
-            One rule: don&apos;t say your name.
-          </p>
-        </div>
-
-        <div className="mt-10">
-          <VoiceRecorder />
-        </div>
-
-        {/* Still no backend to actually upload/save the recording to —
-            navigates forward regardless for now */}
-        <Link
-          href="/onboarding/photo"
-          className="btn-primary mt-10 w-full text-center"
-        >
-          Save My Intro
-        </Link>
+      <main className="mx-auto max-w-md px-6 py-6">
+        <h2 className="text-3xl font-bold leading-tight text-ink">
+          Say it like you&apos;d tell a friend.
+        </h2>
+        <p className="mb-5 mt-2 text-ink-muted">
+          Pick something to talk about. Just don&apos;t say your name.
+        </p>
+        <VoiceRecorder onUse={handleUse} />
       </main>
     </>
   )

@@ -4,13 +4,20 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MapPin, PhoneCall } from 'lucide-react'
 import AuthHeader from '@/components/auth/AuthHeader'
+import { people } from '@/data/people'
+import { useJourney } from '@/lib/journey'
 import FeedbackModal from '@/components/matches/FeedbackModal'
 
-// Example plan until real reservations are connected
-const PLAN = { person: 'Kwame', place: 'Ilé Garden', when: 'Wednesday, 7:30 PM' }
 
 export default function DateSafetyPage() {
   const router = useRouter()
+  const me = useJourney()
+  // Example plan until real reservations are connected
+  const PLAN = {
+    person: people[me.who].calling.name,
+    place: me.restaurant,
+    when: 'Wednesday, 7:30 PM',
+  }
   const [shared, setShared] = useState(false)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [showFeedback, setShowFeedback] = useState(false)

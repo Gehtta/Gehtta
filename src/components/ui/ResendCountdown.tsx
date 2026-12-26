@@ -13,15 +13,19 @@ export default function ResendCountdown({ seconds = 24 }: { seconds?: number }) 
 
   if (remaining <= 0) {
     return (
-      <button type="button" className="text-sm font-semibold text-accent-strong">
-        Resend code
+      <button
+        type="button"
+        onClick={() => setRemaining(seconds)}
+        className="-my-2 py-2 text-base font-semibold text-accent-strong"
+      >
+        Send it again
       </button>
     )
   }
 
   return (
-    <p className="text-sm text-ink-muted">
-      Resend code in 0:{remaining.toString().padStart(2, '0')}
+    <p className="text-ink-muted">
+      Send it again in 0:{remaining.toString().padStart(2, '0')}
     </p>
   )
 }

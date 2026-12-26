@@ -7,10 +7,11 @@ import {
   MoreHorizontal,
   X,
   Eye,
-  EyeOff,
 } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
 import DemoTools from '@/components/dev/DemoTools'
+import { people } from '@/data/people'
+import { updateJourney, useJourney } from '@/lib/journey'
 
 type Phase = 'calling' | 'reveal-decision' | 'revealed' | 'match-decision'
 
@@ -28,8 +29,15 @@ const wavebarHeights = [
   65, 35, 85, 55, 70,
 ]
 
+const yes =
+  'min-h-14 w-full rounded-pill bg-ink px-6 font-display text-lg font-bold text-bg hover:bg-accent-strong'
+const no =
+  'min-h-14 w-full rounded-pill border-2 border-ink bg-bg px-6 font-display text-lg font-bold text-ink hover:bg-accent-soft'
+
 export default function CallPage() {
   const router = useRouter()
+  const them = people[useJourney().who]
+  const name = them.calling.name
   const [phase, setPhase] = useState<Phase>('calling')
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -91,49 +99,51 @@ export default function CallPage() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
   }
 
-  // Real early-reveal would need the other party to actually agree over
-  // a live connection — simulated here as instant mutual agreement
+  // Not connected yet. For real, this waits for the other person to agree.
   const handleSkipToReveal = () => {
     setMenuOpen(false)
-    if (
-      confirm(
-        'Ask to reveal early? It only happens if they agree too.'
-      )
-    ) {
-      setPhase('reveal-decision')
-    }
+    setPhase('reveal-decision')
+  }
+
+  const endHere = () => {
+    updateJourney({ justEnded: true })
+    router.push('/matches')
   }
 
   const handleRevealChoice = (choice: 'reveal' | 'hidden') => {
     if (choice === 'reveal' && otherRevealChoice === 'reveal') {
       setPhase('revealed')
     } else {
-      router.push('/matches?outcome=not-this-time')
+      endHere()
     }
   }
 
   const handleMatchChoice = (choice: 'match' | 'pop') => {
     if (choice === 'match' && otherMatchChoice === 'match') {
-      router.push('/matches/date/confirmed')
+      updateJourney({ tablePaid: false })
+      router.push('/matches/date/reserve?new=1')
     } else {
-      router.push('/matches?outcome=not-this-time')
+      endHere()
     }
   }
 
   // ----- Reveal decision screen -----
   if (phase === 'reveal-decision') {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-bg px-6 py-16 text-center">
-        <Logo variant="full" height={28} />
+      <main className="flex min-h-screen flex-col items-center justify-center bg-accent-mid px-7 py-10 text-center">
+        <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center">
+          <span className="flex h-30 w-30 items-center justify-center rounded-full bg-bg">
+            <Logo variant="icon" height={58} bare />
+          </span>
+          <h1 className="mt-6 text-4xl font-bold leading-tight text-ink">
+            Show {name} your face?
+          </h1>
+          <p className="mt-4 text-lg text-ink">
+            You see each other only if you both say yes. If either of you says no,
+            it ends here and nobody is told who.
+          </p>
+        </div>
 
-        <h1 className="mt-10 text-xl font-bold text-ink">
-          Do you want to reveal yourself, or stay hidden?
-        </h1>
-        <p className="mt-2 text-sm text-ink-muted">
-          This only happens if you both choose to reveal.
-        </p>
-
-        {/* TEMPORARY preview toggle */}
         <DemoTools>
           <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
             <button
@@ -153,20 +163,12 @@ export default function CallPage() {
           </div>
         </DemoTools>
 
-        <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => handleRevealChoice('reveal')}
-            className="btn-primary w-full"
-          >
-            <Eye size={18} /> Reveal
+        <div className="mt-6 flex w-full max-w-sm flex-col gap-3">
+          <button type="button" onClick={() => handleRevealChoice('reveal')} className={yes}>
+            Yes, show my photo
           </button>
-          <button
-            type="button"
-            onClick={() => handleRevealChoice('hidden')}
-            className="btn-secondary w-full"
-          >
-            <EyeOff size={18} /> Stay Hidden
+          <button type="button" onClick={() => handleRevealChoice('hidden')} className={no}>
+            No, end it here
           </button>
         </div>
       </main>
@@ -176,16 +178,18 @@ export default function CallPage() {
   // ----- Match / Pop decision screen -----
   if (phase === 'match-decision') {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-bg px-6 py-16 text-center">
-        <Logo variant="full" height={28} />
-
-        <h1 className="mt-10 text-xl font-bold text-ink">
-          How was it? Match or Pop?
-        </h1>
-        <p className="mt-2 text-sm text-ink-muted">
-          Match to keep this going. Pop to gently let it go. There is no
-          penalty either way.
-        </p>
+      <main className="flex min-h-screen flex-col items-center justify-center bg-accent-primary px-7 py-10 text-center">
+        <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center">
+          <span className="flex h-30 w-30 items-center justify-center rounded-full bg-bg">
+            <Logo variant="icon" height={58} bare />
+          </span>
+          <h1 className="mt-6 text-4xl font-bold leading-tight text-ink">
+            Would you like to see {them.them} again?
+          </h1>
+          <p className="mt-4 text-lg text-ink">
+            If it&apos;s no, {them.they} only sees &ldquo;not this time&rdquo;.
+          </p>
+        </div>
 
         <DemoTools>
           <div className="mt-6 flex gap-2 rounded-md bg-accent-soft/40 p-2 text-xs">
@@ -206,20 +210,12 @@ export default function CallPage() {
           </div>
         </DemoTools>
 
-        <div className="mt-8 flex w-full max-w-xs gap-3">
-          <button
-            type="button"
-            onClick={() => handleMatchChoice('match')}
-            className="btn-primary flex-1"
-          >
-            Match
+        <div className="mt-6 flex w-full max-w-sm flex-col gap-3">
+          <button type="button" onClick={() => handleMatchChoice('match')} className={yes}>
+            Yes, I would
           </button>
-          <button
-            type="button"
-            onClick={() => handleMatchChoice('pop')}
-            className="btn-secondary flex-1"
-          >
-            Pop
+          <button type="button" onClick={() => handleMatchChoice('pop')} className={no}>
+            No, thank you
           </button>
         </div>
       </main>
@@ -232,7 +228,7 @@ export default function CallPage() {
   return (
     <main className="flex min-h-screen flex-col items-center bg-ink px-6 py-12 text-center">
       <div className="flex w-full items-center justify-between">
-        <span className="text-xs text-white/50">
+        <span className="font-bold text-white/80">
           {revealed ? 'Revealed' : 'Voice only'}
         </span>
         {!revealed && (
@@ -241,7 +237,7 @@ export default function CallPage() {
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="Call options"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10"
             >
               <MoreHorizontal size={18} className="text-white" />
             </button>
@@ -251,20 +247,20 @@ export default function CallPage() {
                   className="fixed inset-0 z-10"
                   onClick={() => setMenuOpen(false)}
                 />
-                <div className="absolute right-0 top-full z-20 mt-2 w-48 rounded-lg border border-accent-mid bg-white py-1 shadow-soft">
+                <div className="absolute right-0 top-full z-20 mt-2 w-64 rounded-lg border border-accent-mid bg-white py-1 shadow-soft">
                   <button
                     type="button"
                     onClick={handleSkipToReveal}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft"
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-ink hover:bg-accent-soft"
                   >
-                    <Eye size={14} /> Ask to reveal now
+                    <Eye size={18} className="shrink-0" /> Ask to show faces now
                   </button>
                   <button
                     type="button"
                     onClick={() => setMenuOpen(false)}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink-muted hover:bg-accent-soft"
+                    className="flex w-full items-center gap-2 px-4 py-3 text-left text-ink-muted hover:bg-accent-soft"
                   >
-                    <X size={14} /> Cancel
+                    <X size={18} className="shrink-0" /> Keep talking
                   </button>
                 </div>
               </>
@@ -287,11 +283,11 @@ export default function CallPage() {
         )}
       </span>
 
-      <p className="mt-4 text-lg font-bold text-white">Kwame</p>
-      <p className="mt-1 text-sm text-white/60">
+      <p className="mt-4 text-3xl font-display font-bold text-white">{name}</p>
+      <p className="mt-1 text-lg text-white/80">
         {revealed
-          ? `Revealed · ${formatTime(REVEALED_DURATION_SECONDS - revealedElapsed)} left`
-          : `Voice only · ${formatTime(elapsed)}`}
+          ? `${formatTime(REVEALED_DURATION_SECONDS - revealedElapsed)} left`
+          : `${formatTime(CALL_DURATION_SECONDS - elapsed)} left`}
       </p>
 
       <div
@@ -314,8 +310,8 @@ export default function CallPage() {
       </div>
 
       {!revealed && isQuiet && (
-        <p className="mt-3 text-xs text-white/50 animate-text-fade-in">
-          It&apos;s quiet. Here&apos;s something to ask
+        <p className="mt-3 text-white/80 animate-text-fade-in">
+          A quiet moment is fine.
         </p>
       )}
 
@@ -323,10 +319,10 @@ export default function CallPage() {
 
       {!revealed && isQuiet && (
         <div className="mb-8 w-full max-w-xs rounded-lg bg-white/10 p-4 animate-text-fade-in">
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/60">
-            Icebreaker
+          <p className="font-semibold text-white/80">
+            You could ask
           </p>
-          <p className="mt-2 text-sm text-white">
+          <p className="mt-1 text-lg text-white">
             &ldquo;{icebreaker}&rdquo;
           </p>
         </div>
