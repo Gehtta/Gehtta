@@ -29,7 +29,10 @@ export default function ProfileSetupPage() {
                 Never shown
               </span>
             </div>
-            <Input type="text" placeholder="Amara O." />
+            <Input type="text" placeholder="Amara Okonkwo" />
+            <p className="mt-2 text-xs text-ink-muted">
+              Your full name, spelled as it is on your NIN.
+            </p>
           </div>
 
           <div>

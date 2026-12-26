@@ -1,109 +1,113 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { CloudUpload } from 'lucide-react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { Camera, CheckCircle2 } from 'lucide-react'
+import Input from '@/components/ui/Input'
 
-const DOCUMENT_TYPES = [
-  { id: 'nin', label: 'NIN' },
-  { id: 'license', label: "Driver's License" },
-  { id: 'passport', label: 'Passport' },
-]
+const MAX_FILE_MB = 8
 
 export default function VerificationForm() {
-  const [selectedDoc, setSelectedDoc] = useState('nin')
-  const [fileName, setFileName] = useState<string | null>(null)
-  const [simulateMismatch, setSimulateMismatch] = useState(false)
+  const router = useRouter()
+  const [nin, setNin] = useState('')
+  const [slip, setSlip] = useState<File | null>(null)
+  const [agreed, setAgreed] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const selectedLabel = DOCUMENT_TYPES.find((d) => d.id === selectedDoc)?.label
+  const handleFile = (file: File | undefined) => {
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please choose a JPG or PNG photo of your slip.')
+      return
+    }
+    if (file.size > MAX_FILE_MB * 1024 * 1024) {
+      setError(`That photo is too large. The limit is ${MAX_FILE_MB} MB.`)
+      return
+    }
+    setSlip(file)
+    setError(null)
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (nin.length !== 11) return setError('Your NIN has 11 digits.')
+    if (!slip) return setError('Add a photo of your NIN slip.')
+    if (!agreed) return setError('Please agree to the check to continue.')
+
+    // Sign-up isn't connected to the backend yet, so there is no account to
+    // verify. Once it is, this sends { nin, slipPhoto, consent } to
+    // POST /api/users/me/id-verification and shows its answer.
+    router.push('/onboarding/voice-intro')
+  }
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
-      {DOCUMENT_TYPES.map((doc) => {
-        const isSelected = selectedDoc === doc.id
-        return (
-          <button
-            key={doc.id}
-            type="button"
-            onClick={() => setSelectedDoc(doc.id)}
-            className={`flex items-center justify-between rounded-lg border-2 bg-white px-5 py-4 text-left transition-colors ${
-              isSelected ? 'border-accent-primary' : 'border-accent-mid'
-            }`}
-          >
-            <span className="font-medium text-ink">{doc.label}</span>
-            <span
-              className={`h-5 w-5 shrink-0 rounded-full border-2 ${
-                isSelected
-                  ? 'border-accent-primary bg-accent-primary'
-                  : 'border-accent-mid bg-white'
-              }`}
-            />
-          </button>
-        )
-      })}
-
-      {/* Upload zone — border/icon turn red when simulateMismatch is true.
-          Once real ID verification exists (comparing the extracted document
-          name against the profile's real name), that comparison result is
-          what should set this instead of the temporary checkbox below. */}
-      <div
-        className={`mt-2 flex flex-col items-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${
-          simulateMismatch ? 'border-red-400' : 'border-accent-mid'
-        }`}
-      >
-        <CloudUpload
-          size={28}
-          className={simulateMismatch ? 'text-red-400' : 'text-accent-primary'}
+    <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-5">
+      <div>
+        <label htmlFor="nin" className="mb-2 block text-sm font-medium text-ink">
+          Your NIN
+        </label>
+        <Input
+          id="nin"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="11 digits"
+          value={nin}
+          onChange={(e) => setNin(e.target.value.replace(/\D/g, '').slice(0, 11))}
         />
-        <p className="mt-3 font-semibold text-ink">
-          Upload front of {selectedLabel}
-        </p>
-        <p className="mt-1 text-sm text-ink-muted">PNG, JPG, or PDF</p>
+      </div>
 
-        {fileName && (
-          <p className="mt-2 text-xs text-ink-muted">Selected: {fileName}</p>
-        )}
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".png,.jpg,.jpeg,.pdf"
-          className="hidden"
-          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
-        />
+      <div>
+        <p className="mb-2 text-sm font-medium text-ink">Photo of your NIN slip</p>
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="mt-4 rounded-pill bg-accent-primary px-8 py-2 font-display font-semibold text-white shadow-glow transition-all hover:shadow-[0_0_32px_rgba(197,186,255,0.75)]"
+          className="flex w-full flex-col items-center rounded-lg border-2 border-dashed border-accent-mid px-6 py-8 text-center transition-colors hover:bg-accent-soft"
         >
-          Upload
+          {slip ? (
+            <CheckCircle2 size={28} className="text-green-600" />
+          ) : (
+            <Camera size={28} className="text-accent-primary" />
+          )}
+          <span className="mt-3 font-semibold text-ink">
+            {slip ? 'Slip added. Tap to change it' : 'Take or choose a photo'}
+          </span>
+          <span className="mt-1 max-w-full truncate text-sm text-ink-muted">
+            {slip ? slip.name : 'Lay it flat, in good light, with all the text showing'}
+          </span>
         </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          aria-label="Photo of your NIN slip"
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
       </div>
 
-      {simulateMismatch && (
-        <p className="text-sm text-red-500">
-          Name data doesn&apos;t correlate with profile.
+      <label className="flex items-start gap-3 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0"
+        />
+        <span>
+          I agree that Gehtta may read this slip once to check my name, date of
+          birth and NIN. The photo and the number are not saved.
+        </span>
+      </label>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
         </p>
       )}
 
-      {/* TEMPORARY — lets you preview the error state before real ID
-          verification exists. Delete this whole label once name-matching
-          is wired to a real backend/OCR service. */}
-      <label className="mt-2 flex items-center gap-2 text-xs text-ink-muted">
-        <input
-          type="checkbox"
-          checked={simulateMismatch}
-          onChange={(e) => setSimulateMismatch(e.target.checked)}
-        />
-        Preview: simulate name mismatch (dev only — remove later)
-      </label>
-
-      {/* Navigates to the real next screen — still no backend to actually
-          verify the uploaded ID against */}
-      <Link href="/onboarding/voice-intro" className="btn-primary mt-4 w-full text-center">
-        Verify
-      </Link>
-    </div>
+      <button type="submit" className="btn-primary w-full">
+        Check my NIN
+      </button>
+    </form>
   )
 }

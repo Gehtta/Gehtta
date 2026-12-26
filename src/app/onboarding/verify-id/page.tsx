@@ -14,7 +14,7 @@ export default function VerifyIdPage() {
             className="mt-0.5 shrink-0 text-accent-primary"
           />
           <p className="text-sm text-ink">
-            For safety only. Your ID is never shown to anyone you meet.
+            For safety only. Your NIN is never shown to anyone you meet.
           </p>
         </div>
 

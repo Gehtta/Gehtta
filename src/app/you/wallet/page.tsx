@@ -122,8 +122,7 @@ export default function WalletPage() {
           >
             <h2 className="text-lg font-bold text-ink">Top up wallet</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              No real payment gateway yet — this adds to your balance
-              locally for now.
+              Test mode: every top-up succeeds and no real money moves.
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-3">

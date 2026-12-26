@@ -23,7 +23,6 @@ export default function ReserveDatePage() {
   // TEMPORARY — stands in for the real signed-in user's gender
   const [viewingAs, setViewingAs] = useState<'male' | 'female'>('female')
   const [reserved, setReserved] = useState(false)
-  const [insufficientFunds, setInsufficientFunds] = useState(false)
   // TEMPORARY — stands in for the other party's real reservation status
   const [otherReserved, setOtherReserved] = useState(false)
 
@@ -32,13 +31,10 @@ export default function ReserveDatePage() {
   )
 
   const handleReserve = () => {
+    // Testing: every payment succeeds, even with an empty wallet, and no
+    // real money moves
     const balance = getWalletBalance()
-    if (balance < myShare) {
-      setInsufficientFunds(true)
-      return
-    }
-    localStorage.setItem('wallet-balance', String(balance - myShare))
-    setInsufficientFunds(false)
+    localStorage.setItem('wallet-balance', String(Math.max(0, balance - myShare)))
     setReserved(true)
   }
 
@@ -84,15 +80,6 @@ export default function ReserveDatePage() {
           </div>
         </div>
 
-        {insufficientFunds && (
-          <div className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-500">
-            Not enough in your wallet for this share.{' '}
-            <Link href="/you/wallet" className="font-semibold underline">
-              Top up now
-            </Link>
-          </div>
-        )}
-
         {bothReserved ? (
           <div className="mt-6 flex items-center gap-3 rounded-lg bg-white p-4 shadow-soft">
             <CalendarCheck size={20} className="shrink-0 text-accent-primary" />
@@ -104,7 +91,7 @@ export default function ReserveDatePage() {
           <div className="mt-6 flex items-center gap-3 rounded-lg bg-white p-4 shadow-soft">
             <Clock size={20} className="shrink-0 text-accent-primary" />
             <p className="text-sm text-ink">
-              Your share is locked in — waiting on Kwame to reserve his.
+              Payment successful. Waiting on Kwame to reserve his share.
             </p>
           </div>
         ) : null}
